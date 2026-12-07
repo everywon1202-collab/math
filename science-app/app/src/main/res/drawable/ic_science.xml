@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 실험용 둥근 플라스크와 거품 -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#FFFDF7"
+        android:pathData="M47,30h14v4h-2v12c8,3 14,11 14,20c0,11 -9,18 -19,18s-19,-7 -19,-18c0,-9 6,-17 14,-20V34h-2z" />
+    <path
+        android:fillColor="#F2B33D"
+        android:pathData="M38,66c0,-2 0.4,-4 1.2,-6h29.6c0.8,2 1.2,4 1.2,6c0,8 -7,14 -16,14s-16,-6 -16,-14z" />
+    <path
+        android:fillColor="#FFFDF7"
+        android:pathData="M64,24a3,3 0 1,1 0.1,0zM70,16a4,4 0 1,1 0.1,0z" />
+</vector>

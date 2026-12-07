@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>오늘의 과학</title>
+<meta name="claude:search" content="초등 3학년 과학 예습용 하루치 문제 학습지 앱입니다. 개념 카드를 읽고 개념·적용·그림 자료 문제와 복습 문제를 풀면 빨간펜처럼 채점됩니다. 수평 잡기 판자와 용수철 그림 문제가 있고, 크림색 종이 학습지에 초록색 포인트입니다. 눈높이식 학습지, 과학 문제집과 비슷합니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jua&display=swap">
+<style>
+/* VOICE: 다정한 종이 학습지, 2학년이 혼자 읽을 수 있게 크고 또박또박
+   IDEA: 과학 실험 관찰 공책과 선생님 빨간펜 학습지
+   PICTURE: 오늘 공부 카드가 첫 화면의 주인공, 단원 진도는 지도 위 길처럼
+   COLOUR/TYPE: 종이 크림 바탕, 숲색 초록 #2e7d5b, 빨간펜 #d9412b / Jua 제목, Gowun Dodum 본문
+   LAYOUT: 한 줄 세로 학습지, 최대 640px */
+:root{color-scheme:light dark;--bg:light-dark(#f6f1e3,#14181d);--paper:light-dark(#fffdf7,#1d232a);--ink:light-dark(#1f2a37,#ece6d8);--soft:light-dark(#6b7280,#9aa3ad);--line:light-dark(#e6dcc4,#323a44);--sea:light-dark(#2e7d5b,#73c79c);--seal:light-dark(#e8f4ee,#1d3328);--red:light-dark(#d9412b,#ff7a66);--ok:light-dark(#fdeeea,#3a2422);--sun:light-dark(#f2b33d,#e9b44c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Gowun Dodum",system-ui,sans-serif;overflow-x:clip;word-break:keep-all;overflow-wrap:anywhere}
+h1,h2,h3,.jua{font-family:Jua,"Gowun Dodum",sans-serif;font-weight:400;line-height:1.15;margin:0}
+button{font:inherit;color:inherit;cursor:pointer;min-height:44px;border-radius:14px;border:2px solid var(--line);background:var(--paper);padding:8px 14px}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--sea);outline-offset:2px}
+.btn{background:var(--sea);border-color:var(--sea);color:#fff;font-family:Jua,sans-serif;font-size:20px;padding:10px 22px}
+.wrap{max-width:640px;margin:0 auto;padding:16px max(4vw,14px) 48px}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{display:flex;align-items:center;gap:10px;padding:6px 0 14px}
+.top h1{font-size:34px;color:var(--sea)}
+.top .d{margin-left:auto;color:var(--soft);font-size:15px;text-align:right}
+.today{background:var(--paper);border:2px solid var(--line);border-radius:22px;padding:22px;position:relative;overflow:hidden}
+.today .u{color:var(--sea);font-size:15px}
+.today h2{font-size:32px;margin:6px 0 10px;text-wrap:balance}
+.today p{margin:0 0 16px;color:var(--soft)}
+.today svg.deco{position:absolute;right:-10px;bottom:-14px;width:150px;opacity:.9;pointer-events:none}
+.streak{display:flex;gap:10px;margin:14px 0}
+.streak div{flex:1;background:var(--paper);border:2px solid var(--line);border-radius:16px;padding:10px 12px}
+.streak b{display:block;font-family:Jua,sans-serif;font-size:26px;font-weight:400;color:var(--red)}
+.streak span{font-size:14px;color:var(--soft)}
+.route{background:var(--paper);border:2px solid var(--line);border-radius:20px;padding:16px 16px 6px}
+.route h3{font-size:20px;margin-bottom:8px}
+.unit{margin:0 0 12px}
+.unit .n{font-size:15px;margin-bottom:6px}
+.unit .n small{color:var(--soft)}
+.dots{display:flex;flex-wrap:wrap;gap:6px}
+.dot{width:30px;height:30px;border-radius:50%;border:2px dashed var(--line);display:grid;place-items:center;font-size:13px;color:var(--soft)}
+.dot.done{background:var(--sea);border:2px solid var(--sea);color:#fff}
+.dot.now{border:3px solid var(--red);color:var(--red);font-weight:700}
+.menu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+.menu button{font-family:Jua,sans-serif;font-size:19px;min-height:60px}
+</style>
+<div class="wrap" id="home">
+<section>
+  <div class="top"><h1>오늘의 과학</h1><div class="d" id="hDate"></div></div>
+  <div class="today">
+    <div class="u" id="hUnit"></div>
+    <h2 id="hTitle"></h2>
+    <p id="hInfo"></p>
+    <button class="btn" id="hStart">오늘 공부 시작</button>
+    <svg class="deco" viewBox="0 0 150 120" aria-hidden="true"><path d="M8 100 Q40 70 70 86 T140 50" fill="none" stroke="var(--sea)" stroke-width="4" stroke-dasharray="8 7"/><circle cx="140" cy="50" r="9" fill="var(--red)"/><path d="M60 20 l10 -16 l10 16 z" fill="var(--sun)"/><circle cx="70" cy="28" r="15" fill="none" stroke="var(--soft)" stroke-width="2"/><text x="70" y="33" text-anchor="middle" font-size="13" fill="var(--soft)">북</text></svg>
+  </div>
+  <div class="streak">
+    <div><b id="hStreak">0일</b><span>연속 공부</span></div>
+    <div><b id="hWords">0개</b><span>모은 낱말</span></div>
+    <div><b id="hDays">0일</b><span>공부한 날</span></div>
+  </div>
+  <div class="route"><h3>진도 지도</h3><div id="hRoute"></div></div>
+  <div class="menu">
+    <button data-go="words">낱말 도감</button>
+    <button data-go="wrong">오답 노트</button>
+    <button data-go="records">기록 보기</button>
+    <button data-go="parent">부모님</button>
+  </div>
+</section>
+</div>
+
+<style>
+.bar{display:flex;align-items:center;gap:10px;margin:4px 0 14px}
+.bar .back{font-size:15px;padding:6px 12px;min-height:40px}
+.bar .ttl{font-family:Jua,sans-serif;font-size:22px}
+.bar .pg{margin-left:auto;color:var(--soft);font-size:15px}
+.card{background:var(--paper);border:2px solid var(--line);border-radius:22px;padding:20px 20px 22px}
+.card h2{font-size:30px;color:var(--sea);margin:4px 0 12px;text-wrap:balance}
+.card ul{margin:0 0 14px;padding-left:22px}
+.card li{margin:0 0 8px}
+.wbox{background:var(--seal);border-radius:16px;padding:12px 14px;margin:0 0 16px}
+.wbox b{font-family:Jua,sans-serif;font-weight:400;color:var(--sea)}
+.say{font-size:15px;min-height:40px;padding:4px 12px;border-radius:999px}
+.sheet{background:var(--paper);border:2px solid var(--line);border-radius:22px;padding:6px 18px 18px}
+.sheet .head{display:flex;justify-content:space-between;align-items:center;padding:12px 0 6px;background:var(--paper)}
+.sheet .head h3{font-size:22px}
+.q{position:relative;background:var(--paper);border-top:2px dashed var(--line);padding:16px 0 14px}
+.q:first-of-type{border-top:0}
+.qt{display:flex;gap:8px;align-items:flex-start;margin-bottom:10px}
+.qn{font-family:Jua,sans-serif;font-size:22px;color:var(--sea);flex:none;width:30px}
+.qt p{margin:0;flex:1;font-size:18px}
+.tag{display:inline-block;font-size:12px;color:var(--soft);border:1px solid var(--line);border-radius:999px;padding:0 8px;margin-left:4px;vertical-align:2px}
+.opts{display:grid;gap:8px;padding-left:38px}
+.opts.ox{grid-template-columns:repeat(2,minmax(0,1fr))}
+.opt{text-align:left;font-size:17px;border-radius:14px}
+.ox .opt{text-align:center;font-family:Jua,sans-serif;font-size:30px;min-height:58px}
+.opt.sel{border-color:var(--sea);background:var(--seal);font-weight:700}
+.opt.right{border-color:var(--red);background:var(--ok)}
+.srow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;padding:6px 0;border-bottom:1px solid var(--line)}
+.srow:last-child{border-bottom:0}
+.srow span{flex:1 1 140px}
+.srow button{font-size:15px;padding:4px 12px;min-height:40px}
+.ord{display:flex;flex-wrap:wrap;gap:8px}
+.ord button{position:relative;font-size:16px}
+.ord button i{font-style:normal;font-family:Jua,sans-serif;display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--red);color:#fff;font-size:14px;margin-right:6px}
+.ord .reset{border-style:dashed;color:var(--soft);font-size:14px}
+.mapq{max-width:320px;margin:0 0 10px 38px}
+.data.pic svg{display:block;width:100%;max-width:360px;margin:0 auto}
+.data{margin:0 0 10px 38px;background:var(--seal);border-radius:14px;padding:10px 14px;font-size:16px;line-height:1.6}
+.dn{font-size:13px;color:var(--soft);margin-bottom:4px}
+.dt{border-collapse:collapse;width:100%;font-size:15px}.dt th,.dt td{border:1px solid var(--line);padding:5px 8px;text-align:left;background:var(--paper)}.dt tr:first-child th{background:var(--bg)}
+.tl{display:flex;flex-wrap:wrap;gap:0;border-top:3px solid var(--sea);margin-top:8px}.tl div{flex:1 1 0;min-width:70px;padding:8px 6px 2px;position:relative;font-size:14px}.tl div::before{content:'';position:absolute;top:-8px;left:6px;width:12px;height:12px;border-radius:50%;background:var(--red)}.tl b{display:block;font-family:Jua,sans-serif;font-weight:400;color:var(--sea);font-size:16px}
+.hint2{font-size:14px;color:var(--soft)}
+.wr textarea{font-size:17px;line-height:1.6}
+@media(max-width:480px){.data,.mapq,.opts{margin-left:0;padding-left:0}.wr>div{padding-left:0!important}}
+.mapq svg{width:100%;height:auto;display:block}
+.mark{position:absolute;top:2px;left:-10px;width:62px;height:62px;pointer-events:none}
+.ex{margin:10px 0 0 38px;background:var(--ok);border-radius:12px;padding:8px 12px;font-size:15px}
+.ex.good{background:var(--seal)}
+.foot{display:flex;gap:10px;justify-content:center;padding-top:14px;background:var(--paper)}
+.score{font-family:Jua,sans-serif;color:var(--red);font-size:22px}
+.locked .opts button,.locked .srow button,.locked .ord button{pointer-events:none}
+</style>
+<div class="wrap hide" id="study">
+  <div class="bar"><button class="back" data-go="home">← 처음으로</button><span class="ttl" id="sTtl"></span><span class="pg" id="sPg"></span></div>
+  <div id="sBody"></div>
+</div>
+
+<style>
+.done{text-align:center;padding:26px 18px}
+.stamp{width:170px;height:170px;margin:0 auto 6px;display:block;transform:rotate(-8deg);animation:pop .5s ease-out}
+@keyframes pop{0%{transform:scale(1.8) rotate(-20deg);opacity:0}100%{transform:scale(1) rotate(-8deg);opacity:1}}
+.done .big{font-family:Jua,sans-serif;font-size:44px;color:var(--red);line-height:1}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:12px 0}
+.chip{background:var(--seal);color:var(--sea);border-radius:999px;padding:4px 14px;font-family:Jua,sans-serif;font-size:18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.wcard{background:var(--paper);border:2px solid var(--line);border-radius:16px;padding:12px}
+.wcard b{display:block;font-family:Jua,sans-serif;font-weight:400;font-size:21px;color:var(--sea)}
+.wcard span{font-size:14px;color:var(--soft)}
+.wcard.lock{border-style:dashed;opacity:.55}
+.wcard.lock b{color:var(--soft)}
+.list .item{background:var(--paper);border:2px solid var(--line);border-radius:16px;padding:12px 14px;margin-bottom:10px}
+.list .item small{color:var(--soft)}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}
+.cal .h{font-size:13px;color:var(--soft)}
+.cal .c{aspect-ratio:1;border-radius:10px;font-size:13px;display:grid;place-items:center;background:var(--paper);border:1px solid var(--line);position:relative}
+.cal .c.s{background:var(--ok);border-color:var(--red);color:var(--red);font-weight:700}
+.cal .c.t{outline:2px solid var(--sea)}
+.rowbar{margin:8px 0}
+.rowbar .l{display:flex;justify-content:space-between;font-size:15px}
+.rowbar .t{height:12px;background:var(--line);border-radius:6px;overflow:hidden}
+.rowbar .t i{display:block;height:100%;background:var(--sea)}
+.panel{background:var(--paper);border:2px solid var(--line);border-radius:20px;padding:16px;margin-bottom:12px}
+.panel h3{font-size:20px;margin-bottom:8px}
+.panel p{margin:4px 0 10px;font-size:15px;color:var(--soft)}
+input,textarea,select{font:16px "Gowun Dodum",sans-serif;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:12px;padding:10px;width:100%}
+.pin{font-size:30px;letter-spacing:12px;text-align:center;max-width:220px;display:block;margin:10px auto}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.msg{color:var(--red);font-size:15px;min-height:1.4em}
+</style>
+<div class="wrap hide" id="sub">
+  <div class="bar"><button class="back" data-go="home">← 처음으로</button><span class="ttl" id="subTtl"></span></div>
+  <div id="subBody"></div>
+</div>
+
+<script>
+{
+/* ───────── 문제 은행 (2022 개정 3학년 과학 · 아이스크림미디어 3-1 단원 순서) ─────────
+   문제 형식: ['m',문제,[정답,오답,오답],해설,자료]  ['m2',문제,[정답,정답,오답,오답]]  ['o',문제,참/거짓,해설]
+   ['s',문제,[모둠1,모둠2],[[항목,모둠번호]..],해설]  ['r',문제,[바른 순서..],해설]
+   자료: {k:'text'|'table'|'see'(수평 판자 그림)|'spr'(용수철 그림)} */
+const UNITS=[
+ {n:'1. 힘과 우리 생활',s:'3학년 1학기'},
+ {n:'2. 동물의 생활',s:'3학년 1학기'},
+ {n:'3. 식물의 생활',s:'3학년 1학기'},
+ {n:'4. 식물의 한살이',s:'3학년 1학기'}];
+const L=[
+{u:0,t:'힘이 뭘까요?',c:['물체를 밀거나 당길 때 우리는 물체에 힘을 줘요.','힘을 주면 물체의 움직임이 바뀌어요. 멈춰 있던 공이 굴러가고, 굴러가던 공이 멈추기도 해요.','힘을 주면 물체의 모양이 바뀌기도 해요. 찰흙을 누르면 납작해지고, 고무줄을 당기면 늘어나요.','문 열기, 수레 끌기, 공 차기처럼 우리는 생활 곳곳에서 힘을 써요.'],w:[['힘','물체를 밀거나 당길 때 물체에 주는 것'],['물체','모양이 있고 자리를 차지하는 것']],
+k:[['m','물체를 밀거나 당길 때 물체에 주는 것을 무엇이라고 할까요?',['힘','무게','소리','빛']],
+['m2','물체에 힘을 주었을 때 생길 수 있는 일을 두 개 고르세요.',['움직임이 바뀌어요','모양이 바뀌어요','이름이 바뀌어요','색깔이 저절로 바뀌어요']],
+['o','물체를 당기는 것도 물체에 힘을 주는 것이다.',true,'밀 때도, 당길 때도 힘을 줘요.'],
+['o','멈춰 있는 물체는 힘을 주어도 움직이지 않는다.',false,'멈춰 있던 공도 발로 차면 굴러가요. 힘은 움직임을 바꿔요.']],
+a:[['s','미는 힘일까요, 당기는 힘일까요?',['밀어요','당겨요'],[['유모차를 앞으로 보내기',0],['서랍 열기',1],['줄다리기',1],['엘리베이터 버튼 누르기',0]]],
+['m','둥근 찰흙 덩어리를 손바닥으로 꾹 눌렀어요. 어떻게 될까요?',['납작해져요','더 무거워져요','색이 변해요','아무 변화가 없어요'],'힘을 주면 물체의 모양이 바뀌어요.'],
+['m','굴러오는 축구공을 골키퍼가 손으로 잡았어요. 골키퍼의 힘이 바꾼 것은?',['공의 움직임','공의 색깔','공의 재료','공의 이름'],'굴러가던 공이 멈췄으니 움직임이 바뀌었어요.'],
+['m','다음 중 힘을 주어 물체의 모양을 바꾸는 모습은?',['고무줄을 당겨 늘이기','책상 위 책 바라보기','풍선에 이름 붙이기','시계 보기']],
+['s','힘을 주었을 때 무엇이 바뀌었을까요?',['움직임','모양'],[['굴러가던 구슬이 손에 막혀 멈춰요',0],['종이컵을 밟아 찌그러졌어요',1],['그네를 밀었더니 앞으로 가요',0],['빵 반죽을 밀대로 밀어 얇아졌어요',1]]]],
+d:[['m','자료에서 지우가 "당기는 힘"을 쓴 일은?',['문 손잡이를 잡아 문 열기','공 차기','짐수레 밀기','엘리베이터 버튼 누르기'],'손잡이를 잡아 내 쪽으로 끌었으니 당기는 힘이에요.',{k:'text',v:'지우는 아침에 문 손잡이를 잡아 내 쪽으로 당겨 문을 열었어요. 운동장에서는 공을 찼고, 오후에는 짐수레를 밀었어요. 집에 와서는 엘리베이터 버튼을 눌렀어요.'}],
+['m','표를 보고 알 수 있는 것은?',['힘을 주면 물체의 움직임이나 모양이 바뀌어요','힘을 주면 물체가 사라져요','힘은 밀 때만 생겨요','물체는 힘을 주어도 그대로예요'],'',{k:'table',head:['한 일','바뀐 것'],rows:[['공 차기','멈춰 있던 공이 굴러감'],['찰흙 누르기','둥근 찰흙이 납작해짐'],['고무줄 당기기','고무줄이 길어짐']]}],
+['r','공이 가만히 있다가 굴러가고 다시 멈추기까지, 순서대로 놓아요.',['공이 가만히 있어요','발로 공을 차요','공이 굴러가요','친구가 발로 막아 공이 멈춰요'],'힘을 줄 때마다 공의 움직임이 바뀌어요.']],
+wr:['오늘 내가 힘을 쓴 일 하나를 쓰고, 밀었는지 당겼는지 써 보세요.','나는 아침에 서랍을 당겨서 열었어요. 당기는 힘을 썼어요.']},
+
+{u:0,t:'힘의 크기 비교하기',c:['무거운 물체를 밀거나 당길 때는 큰 힘이 들고, 가벼운 물체는 작은 힘이 들어요.','고무줄에 물체를 매달아 끌면, 힘이 클수록 고무줄이 더 많이 늘어나요.','그래서 고무줄이 늘어난 길이로 힘의 크기를 비교할 수 있어요.','같은 공도 세게 차면 더 멀리 굴러가요.'],w:[['힘의 크기','힘이 얼마나 센지 나타내는 것']],
+k:[['m','끌 때 가장 큰 힘이 드는 것은?',['물이 가득 든 물통','빈 물통','깃털','종이 한 장']],
+['o','고무줄로 물체를 끌 때 힘이 클수록 고무줄이 더 많이 늘어난다.',true,'고무줄이 많이 늘어날수록 힘이 큰 거예요.'],
+['o','같은 공을 살짝 차나 세게 차나 굴러가는 거리는 똑같다.',false,'세게 찰수록 공이 더 멀리 굴러가요.'],
+['m2','큰 힘이 드는 일을 두 개 고르세요.',['책이 가득 든 가방 들기','무거운 소파 밀기','휴지 한 장 들기','연필 한 자루 밀기']]],
+a:[['m','고무줄에 필통과 책가방을 차례로 매달아 끌었어요. 고무줄이 더 길게 늘어나는 것은?',['책가방','필통','둘 다 같아요','알 수 없어요'],'책가방이 더 무거워서 끌 때 힘이 더 들고, 고무줄도 더 늘어나요.'],
+['m','친구와 똑같은 공을 찼는데 내 공이 더 멀리 갔어요. 까닭은?',['내가 더 큰 힘으로 찼어요','친구가 더 큰 힘으로 찼어요','내 공이 더 무거워요','공이 저절로 굴렀어요']],
+['r','끌 때 힘이 적게 드는 것부터 순서대로 놓아요.',['빈 상자','공책 다섯 권 든 상자','벽돌 든 상자'],'무거울수록 끌 때 힘이 더 들어요.'],
+['m','빈 수레와 흙을 가득 실은 수레를 끌어요. 어느 쪽이 힘이 더 들까요?',['흙을 실은 수레','빈 수레','둘이 똑같아요','끌기 전에는 알 수 없어요']],
+['s','작은 힘으로 할 수 있을까요, 큰 힘이 필요할까요?',['작은 힘','큰 힘'],[['깃털 불어 날리기',0],['자동차 밀기',1],['빈 종이컵 옮기기',0],['수박 상자 들기',1]]]],
+d:[['m','표를 보고, 끌 때 가장 큰 힘이 든 물체는?',['물통','필통','공책','지우개'],'고무줄이 가장 많이 늘어난 물통이에요.',{k:'table',head:['고무줄에 매단 물체','고무줄이 늘어난 길이'],rows:[['지우개','1cm'],['공책','3cm'],['필통','5cm'],['물통','9cm']]}],
+['m','표를 보고 알맞은 말은?',['필통을 끌 때가 공책을 끌 때보다 힘이 더 들어요','지우개를 끌 때 힘이 가장 많이 들어요','네 물체 모두 힘이 똑같이 들어요','늘어난 길이로는 힘을 비교할 수 없어요'],'',{k:'table',head:['고무줄에 매단 물체','고무줄이 늘어난 길이'],rows:[['지우개','1cm'],['공책','3cm'],['필통','5cm'],['물통','9cm']]}],
+['m','그림은 고무줄에 물체를 매달아 끌 때 늘어난 모습이에요. 더 큰 힘이 든 것은?',['나','가','둘 다 같아요','알 수 없어요'],'더 많이 늘어난 나에 더 큰 힘이 들었어요.',{k:'spr',items:[['가',3],['나',7]]}]],
+wr:['집에서 큰 힘이 드는 일과 작은 힘이 드는 일을 하나씩 써 보세요.','장바구니를 드는 일은 큰 힘이 들고, 휴지를 뽑는 일은 작은 힘이 들어요.']},
+
+{u:0,t:'수평 잡기',c:['수평은 어느 쪽으로도 기울지 않고 반듯한 상태예요.','시소나 나무판자를 아래에서 받쳐 주는 곳을 받침점이라고 해요.','무게가 같은 물체 두 개는 받침점에서 같은 거리에 놓으면 수평이 돼요.','무게가 다르면 무거운 물체를 받침점에 더 가깝게 놓아야 수평이 돼요.'],w:[['수평','기울지 않고 반듯한 상태'],['받침점','판자나 시소를 아래에서 받쳐 주는 곳']],
+k:[['m','어느 쪽으로도 기울지 않고 반듯한 상태를 무엇이라고 할까요?',['수평','받침점','무게','힘']],
+['m','시소를 아래에서 받쳐 주는 곳을 무엇이라고 할까요?',['받침점','손잡이','수평','저울']],
+['o','무게가 같은 두 물체를 받침점에서 같은 거리에 놓으면 수평이 된다.',true,'같은 무게, 같은 거리면 반듯해져요.'],
+['o','무게가 다른 두 물체로는 어떻게 놓아도 수평을 잡을 수 없다.',false,'무거운 쪽을 받침점에 더 가깝게 놓으면 수평을 잡을 수 있어요.']],
+a:[['m','몸무게가 같은 두 친구가 시소를 타요. 수평이 되려면?',['받침점에서 같은 거리에 앉아요','한 친구만 받침점 가까이 앉아요','둘 다 같은 쪽에 앉아요','둘 다 서서 타요']],
+['m','형이 동생보다 무거워요. 시소가 수평이 되려면 형은 어디에 앉아야 할까요?',['받침점에 더 가깝게','받침점에서 더 멀리','동생과 같은 거리','시소 맨 끝'],'무거운 사람이 받침점 가까이 앉아야 수평이 돼요.'],
+['m','아빠와 시소를 탔더니 아빠 쪽이 땅에 닿았어요. 수평으로 만들려면 아빠가 어떻게 하면 될까요?',['받침점 쪽으로 다가앉아요','시소 끝으로 물러나 앉아요','그대로 있어요','다리를 들어요'],'무거운 아빠가 받침점에 가까워지면 수평에 가까워져요.'],
+['r','나무판자로 수평을 잡는 순서대로 놓아요.',['받침점 위에 나무판자를 올려요','판자 양쪽에 물체를 하나씩 놓아요','판자가 어느 쪽으로 기우는지 살펴요','물체 자리를 옮겨 반듯하게 만들어요']]],
+d:[['m','그림에서 나무판자는 어떤 상태인가요?',['수평이에요','왼쪽으로 기울었어요','오른쪽으로 기울었어요','받침점이 없어요'],'같은 무게의 사과를 같은 거리에 놓아서 반듯해요.',{k:'see',l:['사과',1,3],r:['사과',1,3]}],
+['m','같은 무게의 나무 도막 두 개를 그림처럼 놓았더니 기울었어요. 수평으로 만들려면?',['오른쪽 도막을 받침점 쪽으로 옮겨요','오른쪽 도막을 더 바깥으로 옮겨요','왼쪽 도막을 받침점 쪽으로 옮겨요','그대로 두어요'],'오른쪽 도막이 받침점에서 더 멀어서 오른쪽으로 기울었어요. 같은 거리로 맞추면 돼요.',{k:'see',l:['도막',1,2],r:['도막',1,4]}],
+['m','그림의 시소가 수평이에요. 누가 더 무거울까요?',['받침점에 가까이 앉은 민수','멀리 앉은 지아','둘이 똑같아요','알 수 없어요'],'무거운 사람이 받침점 가까이 앉아야 수평이 돼요.',{k:'see',l:['민수',2,2],r:['지아',1,4]}]],
+wr:['놀이터 시소에서 나보다 무거운 사람과 수평을 잡으려면 어떻게 앉으면 좋을지 써 보세요.','무거운 사람이 받침점 가까이 앉고, 나는 끝 쪽에 앉으면 수평이 돼요.']},
+
+{u:0,t:'수평 잡기로 무게 비교하기',c:['받침점에서 같은 거리에 물체를 하나씩 놓으면, 판자는 무거운 쪽으로 기울어요.','그래서 기울어진 쪽 물체가 더 무거워요.','같은 거리에 놓았는데 수평이 되면 두 물체의 무게가 같아요.','손으로 들어 보는 것보다 수평 잡기로 비교하면 더 정확해요.'],w:[['무게','물체가 무겁고 가벼운 정도']],
+k:[['m','받침점에서 같은 거리에 물체 두 개를 놓았더니 오른쪽으로 기울었어요. 더 무거운 것은?',['오른쪽 물체','왼쪽 물체','둘 다 같아요','받침점'],'판자는 무거운 쪽으로 기울어요.'],
+['o','같은 거리에 놓았을 때 수평이 되면 두 물체의 무게는 같다.',true,'무게가 같으면 어느 쪽으로도 기울지 않아요.'],
+['o','손으로 들어 보는 것이 수평 잡기보다 무게를 더 정확하게 비교한다.',false,'손으로 들면 느낌이 사람마다 달라요. 수평 잡기가 더 정확해요.']],
+a:[['m','같은 거리에 지우개와 풀을 놓았더니 풀 쪽으로 기울었어요. 알맞은 것은?',['풀이 지우개보다 무거워요','지우개가 풀보다 무거워요','둘의 무게가 같아요','받침점이 가장 무거워요']],
+['m','수평 잡기로 비교했더니 "가가 나보다 무겁고, 나는 다보다 무거워요." 가장 무거운 것은?',['가','나','다','알 수 없어요'],'가 > 나, 나 > 다 이니까 가가 가장 무거워요.'],
+['r','수평 잡기 결과(사과가 귤보다 무겁고, 귤이 방울토마토보다 무거워요)를 보고 무거운 것부터 놓아요.',['사과','귤','방울토마토']],
+['m','크기가 같은 쇠구슬과 나무 구슬의 무게를 비교하는 가장 좋은 방법은?',['받침점에서 같은 거리에 놓고 기우는 쪽 보기','자로 크기 재기','색깔 비교하기','바닥에 굴려 보기'],'크기가 같아도 무게는 다를 수 있어요.']],
+d:[['m','그림을 보고 더 무거운 것은?',['귤','딸기','둘이 같아요','알 수 없어요'],'같은 거리에 놓았는데 귤 쪽으로 기울었어요.',{k:'see',l:['딸기',1,3],r:['귤',2,3]}],
+['m','그림을 보고 알맞은 것은?',['필통과 가위는 무게가 같아요','필통이 더 무거워요','가위가 더 무거워요','판자가 고장 났어요'],'같은 거리에서 수평이니 무게가 같아요.',{k:'see',l:['필통',2,3],r:['가위',2,3]}],
+['m','표를 보고, 가장 가벼운 것은?',['클립','지우개','풀','가위'],'클립 < 지우개 < 풀 < 가위 순서예요.',{k:'table',note:'받침점에서 같은 거리에 두 물체를 놓았어요.',head:['놓은 두 물체','기운 쪽'],rows:[['클립 / 지우개','지우개'],['지우개 / 풀','풀'],['풀 / 가위','가위']]}]],
+wr:['집에 있는 물건 두 개를 골라 어느 것이 더 무거울지 짐작하고, 어떻게 확인할지 써 보세요.','숟가락이 포크보다 무거울 것 같아요. 자 가운데에 연필을 받치고 양 끝에 올려서 기우는 쪽을 볼래요.']},
+
+{u:0,t:'용수철로 무게 재기',c:['용수철에 물체를 매달면 용수철이 늘어나요.','무거운 물체를 매달수록 용수철이 더 많이 늘어나요.','용수철이 늘어나는 성질을 이용해 무게를 재는 도구가 용수철저울이에요.','저울은 무게를 숫자로 알려 줘서 정확하게 비교할 수 있어요. 체중계, 주방 저울도 무게를 재는 도구예요.'],w:[['용수철','나선 모양으로 감긴 쇠줄. 당기면 늘어나요'],['저울','무게를 재는 도구']],
+k:[['m','용수철이 늘어나는 성질을 이용해 무게를 재는 도구는?',['용수철저울','자','온도계','돋보기']],
+['o','무거운 물체를 매달수록 용수철이 더 많이 늘어난다.',true,'무게가 클수록 용수철이 더 늘어나요.'],
+['m2','무게를 재는 도구를 두 개 고르세요.',['체중계','주방 저울','줄자','시계']]],
+a:[['m','용수철에 구슬 1개를 매달았더니 2cm 늘어났어요. 같은 구슬 2개를 매달면 몇 cm 늘어날까요?',['4cm','2cm','1cm','8cm'],'무게가 2배가 되면 늘어난 길이도 2배가 돼요.'],
+['m','과일 가게에서 사과 무게를 재서 값을 매기려고 해요. 알맞은 도구는?',['저울','고무줄','자','돋보기']],
+['m','용수철에 사과를 매달았더니 귤을 매달 때보다 더 많이 늘어났어요. 알맞은 것은?',['사과가 귤보다 무거워요','귤이 사과보다 무거워요','둘의 무게가 같아요','용수철이 고장 났어요']],
+['s','무엇을 잴 때 쓰는 도구일까요?',['무게','길이'],[['체중계',0],['자',1],['용수철저울',0],['줄자',1]]]],
+d:[['m','그림을 보고, 가장 무거운 물체를 매단 용수철은?',['다','가','나','모두 같아요'],'가장 많이 늘어난 다예요.',{k:'spr',items:[['가',3],['나',5],['다',8]]}],
+['m','표를 보고, 추 4개를 매달면 용수철은 몇 cm 늘어날까요?',['8cm','6cm','4cm','10cm'],'추가 1개 늘 때마다 2cm씩 더 늘어나요.',{k:'table',head:['매단 추','늘어난 길이'],rows:[['1개','2cm'],['2개','4cm'],['3개','6cm'],['4개','?']]}],
+['m','같은 용수철 세 개에 물체를 매달았어요. 매단 물체의 무게가 같은 것끼리 짝지은 것은?',['가와 다','가와 나','나와 다','셋 다 달라요'],'늘어난 길이가 같으면 무게도 같아요.',{k:'spr',items:[['가',4],['나',7],['다',4]]}]],
+wr:['우리 집에서 저울을 쓰는 때를 하나 쓰고, 무엇의 무게를 재는지 써 보세요.','엄마가 빵을 만들 때 주방 저울로 밀가루 무게를 재요.']},
+
+{u:0,t:'생활 속 수평 잡기',c:['우리 생활에는 수평 잡기를 이용한 물건이 많아요.','양팔저울은 양쪽 접시가 수평이 되는지 보고 무게를 비교해요.','모빌은 막대마다 수평을 잡아서 매달려 있어요.','시소, 양팔저울, 모빌처럼 수평 잡기는 놀이와 생활에 두루 쓰여요.'],w:[['양팔저울','양쪽 접시의 수평으로 무게를 비교하는 저울'],['모빌','막대와 실에 물체를 매달아 수평을 잡은 장식']],
+k:[['m','양쪽 접시가 수평이 되는지 보고 무게를 비교하는 저울은?',['양팔저울','체중계','용수철저울','온도계']],
+['o','모빌은 막대마다 수평을 잡아 매달아 만든다.',true,'수평이 맞아야 모빌이 반듯하게 매달려요.'],
+['m2','수평 잡기를 이용한 것을 두 개 고르세요.',['시소','양팔저울','가위','풍선']]],
+a:[['m','양팔저울 한쪽에 귤, 다른 쪽에 바둑돌 10개를 올렸더니 수평이 됐어요. 귤의 무게는?',['바둑돌 10개의 무게와 같아요','바둑돌 1개의 무게와 같아요','바둑돌 10개보다 훨씬 가벼워요','알 수 없어요']],
+['m','모빌을 만들었는데 막대 오른쪽이 아래로 처졌어요. 어떻게 고치면 될까요?',['막대를 매단 실을 오른쪽으로 옮겨요','막대를 매단 실을 왼쪽으로 옮겨요','오른쪽에 장식을 더 달아요','막대를 더 길게 해요'],'받침점(실)을 무거운 쪽으로 옮기면 수평이 돼요.'],
+['m','양팔저울 왼쪽에 지우개, 오른쪽에 클립 3개를 올렸더니 왼쪽이 내려갔어요. 알맞은 것은?',['지우개가 클립 3개보다 무거워요','클립 3개가 지우개보다 무거워요','둘의 무게가 같아요','저울이 고장 났어요']],
+['s','무엇을 이용한 물건일까요?',['수평 잡기','용수철이 늘어나는 성질'],[['시소',0],['용수철저울',1],['양팔저울',0],['모빌',0]]]],
+d:[['m','그림의 양팔저울을 보고 알맞은 것은?',['사과가 바나나보다 무거워요','바나나가 사과보다 무거워요','둘의 무게가 같아요','알 수 없어요'],'사과 쪽으로 기울었어요.',{k:'see',l:['바나나',1,3],r:['사과',2,3]}],
+['m','표를 보고 가장 무거운 것은?',['가위','풀','지우개','연필'],'수평이 될 때 바둑돌이 가장 많이 필요한 가위가 가장 무거워요.',{k:'table',head:['물체','수평이 될 때 바둑돌 수'],rows:[['연필','2개'],['지우개','4개'],['풀','7개'],['가위','12개']]}],
+['m','표를 보고, 지우개와 바둑돌 몇 개를 함께 올려야 풀과 수평이 될까요?',['3개','7개','4개','11개'],'풀은 바둑돌 7개, 지우개는 4개만큼이라 3개가 더 필요해요.',{k:'table',head:['물체','수평이 될 때 바둑돌 수'],rows:[['연필','2개'],['지우개','4개'],['풀','7개'],['가위','12개']]}]],
+wr:['우리 주변에서 수평 잡기를 이용한 물건을 하나 찾아 쓰고, 어떻게 쓰는지 써 보세요.','놀이터 시소예요. 양쪽에 앉아 번갈아 오르내리며 놀아요.']}
+];
+
+const TALK=['집 안에서 미는 힘과 당기는 힘을 쓰는 일을 세 가지씩 찾아보세요. 찰흙이나 고무줄로 모양이 바뀌는 것도 함께 해 보세요.','비닐봉지를 고무줄에 매달고 물건을 하나씩 넣어 끌어 보세요. 무거울수록 고무줄이 더 늘어나는지 함께 확인해 보세요.','옷걸이 양 끝에 같은 빨래집게를 하나씩 걸어 수평을 잡아 보세요. 한쪽에 하나를 더 걸면 어떻게 되는지 보세요.','30cm 자 가운데 밑에 연필을 받치고, 양 끝에 동전이나 지우개를 올려 무게를 비교해 보세요.','주방 저울이나 체중계로 아이가 고른 물건의 무게를 재 보세요. 재기 전에 먼저 짐작하게 해 주세요.','빨대, 실, 종이로 작은 모빌을 만들어 수평을 맞춰 보세요.'];
+
+/* ───────── 과학 그림 (수평 판자, 용수철) ───────── */
+function seeSvg(D){const [ln,lw,lx]=D.l,[rn,rw,rx]=D.r;const tq=rw*rx-lw*lx;const ang=tq>0?8:tq<0?-8:0;const U=26,cx=170,cy=96;
+ const box=(n,w,x,side)=>{const s=[0,34,44,54][Math.min(w,3)];const px=cx+side*x*U;return`<g><rect x="${px-s/2}" y="${cy-8-s}" width="${s}" height="${s}" rx="8" fill="var(--paper)" stroke="var(--sea)" stroke-width="2"/><text x="${px}" y="${cy-8-s/2+6}" text-anchor="middle" font-size="${n.length>2?12:15}" fill="var(--ink)" font-family="Jua,sans-serif">${esc(n)}</text></g>`};
+ let ticks='';for(let i=-5;i<=5;i++)ticks+=`<line x1="${cx+i*U}" y1="${cy-8}" x2="${cx+i*U}" y2="${cy-3}" stroke="var(--soft)" stroke-width="1.5"/>`;
+ return`<svg viewBox="0 0 340 150" role="img" aria-label="받침점 위 나무판자 그림"><g transform="rotate(${ang} ${cx} ${cy})"><rect x="${cx-150}" y="${cy-8}" width="300" height="10" rx="4" fill="var(--sun)"/>${ticks}${box(ln,lw,lx,-1)}${box(rn,rw,rx,1)}</g><path d="M${cx} ${cy+2} L${cx-18} ${cy+36} H${cx+18}Z" fill="var(--sea)"/><text x="${cx}" y="${cy+56}" text-anchor="middle" font-size="13" fill="var(--soft)">받침점</text><line x1="20" y1="${cy+37}" x2="320" y2="${cy+37}" stroke="var(--line)" stroke-width="2"/></svg>`}
+function sprSvg(D){const n=D.items.length,W=Math.max(220,n*90),top=18,U=12;let g='';
+ D.items.forEach(([lab,len],i)=>{const x=W/(n+1)*(i+1);const h=20+len*U;let p=`M${x} ${top}`;const k=10;for(let j=1;j<=k;j++)p+=` L${x+(j%2?9:-9)} ${top+h*j/(k+1)}`;p+=` L${x} ${top+h}`;
+  g+=`<path d="${p}" fill="none" stroke="var(--sea)" stroke-width="2.5" stroke-linejoin="round"/><rect x="${x-16}" y="${top+h}" width="32" height="24" rx="5" fill="var(--sun)"/><text x="${x}" y="${top+h+42}" text-anchor="middle" font-size="16" fill="var(--ink)" font-family="Jua,sans-serif">${esc(lab)}</text>`});
+ const H=top+20+Math.max(...D.items.map(x=>x[1]))*U+50;
+ return`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="용수철에 물체를 매단 그림"><rect x="10" y="6" width="${W-20}" height="12" rx="4" fill="var(--soft)"/>${g}</svg>`}
+
+/* ───────── 저장 ───────── */
+const KEY='today-science-v1';
+let S;
+const fresh=()=>({lesson:0,days:{},today:null,q:{},words:[],pin:'',mail:{on:true,to:'',log:{}}});
+try{S=JSON.parse(localStorage.getItem(KEY))||fresh()}catch(e){S=fresh()}
+if(!S.mail)S.mail={on:true,to:'',log:{}};
+for(const k of Object.keys(S.q||{}))if(!/^(\d+)-([kad])(\d+)$/.test(k))delete S.q[k];
+if(S.today&&S.today.v!==2&&!(S.today.fin&&S.today.date===ds(new Date())))S.today=null;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const ds=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const today=()=>ds(new Date());
+const addDays=(s,n)=>{const [y,m,d]=s.split('-').map(Number);return ds(new Date(y,m-1,d+n))};
+function rng(seed){let h=1779033703;for(const ch of seed)h=Math.imul(h^ch.charCodeAt(0),3432918353),h=h<<13|h>>>19;return()=>{h=Math.imul(h^h>>>16,2246822507);h=Math.imul(h^h>>>13,3266489909);h^=h>>>16;return(h>>>0)/4294967296}}
+const shuf=(a,r)=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+
+/* ───────── 그림지도 문제 (9칸) ───────── */
+const PLACES=['우체국','병원','공원','시장','도서관','소방서','놀이터','은행'];
+const DV={북:[0,-1],동:[1,0],남:[0,1],서:[-1,0]};
+const MAPE='지도의 위쪽이 북쪽, 오른쪽이 동쪽, 아래쪽이 남쪽, 왼쪽이 서쪽이에요.';
+function makeMap2(r){const cells=shuf(['학교',...PLACES],r);const at=(x,y)=>cells[y*3+x];const pairs=[];
+ for(let y=0;y<3;y++)for(let x=0;x<3;x++)for(const [d,[dx,dy]] of Object.entries(DV)){const nx=x+dx,ny=y+dy;if(nx>=0&&nx<3&&ny>=0&&ny<3)pairs.push([at(x,y),d,at(nx,ny)])}
+ const [A,dir,B]=pairs[Math.floor(r()*pairs.length)];
+ if(r()<.5){const others=shuf(cells.filter(c=>c!==A&&c!==B),r).slice(0,3);return{t:'map2',q:`그림지도를 보고 답해요. ${A}에서 ${dir}쪽으로 한 칸 가면 무엇이 있나요?`,cells,a:B,o:shuf([B,...others],r),e:MAPE}}
+ return{t:'map2',q:`그림지도를 보고 답해요. ${B} 자리는 ${A}의 어느 쪽에 있나요?`,cells,a:dir+'쪽',o:['북쪽','동쪽','남쪽','서쪽'],e:MAPE}}
+function gridSvg(cells){const cell=(c,r,t)=>{const main=t==='학교';return`<g><rect x="${c*86+8}" y="${r*70+8}" width="78" height="56" rx="12" fill="${main?'var(--sea)':'var(--paper)'}" stroke="var(--sea)" stroke-width="2"/><text x="${c*86+47}" y="${r*70+42}" text-anchor="middle" font-size="16" fill="${main?'#fff':'var(--ink)'}" font-family="Jua,sans-serif">${esc(t)}</text></g>`};
+ return `<svg viewBox="0 0 330 226" role="img" aria-label="9칸 그림지도"><rect x="2" y="2" width="326" height="222" rx="16" fill="var(--seal)"/>${cells.map((t,i)=>cell(i%3,Math.floor(i/3),t)).join('')}<g transform="translate(296 40)"><circle r="22" fill="var(--paper)" stroke="var(--red)" stroke-width="2"/><path d="M0-18 6 0H-6Z" fill="var(--red)"/><path d="M0 18 6 0H-6Z" fill="var(--soft)"/><text y="-26" text-anchor="middle" font-size="14" fill="var(--red)" font-family="Jua,sans-serif">북</text></g></svg>`}
+
+/* ───────── 문제 꺼내기 ───────── */
+const IDRE=/^(\d+)-([kad])(\d+)$/;
+function getQ(id,r){const m=IDRE.exec(id);if(!m)return null;const li=+m[1],tier=m[2];const raw=L[li]&&L[li][tier]&&L[li][tier][+m[3]];if(!raw)return null;
+ const base={id,li,tier};
+ if(raw[0]==='map2')return Object.assign(makeMap2(r),base);
+ const t=raw[0],q=raw[1];
+ if(t==='m')return Object.assign(base,{t,q,a:raw[2][0],o:shuf(raw[2],r),e:raw[3],d:raw[4]});
+ if(t==='m2')return Object.assign(base,{t,q,a:[raw[2][0],raw[2][1]],o:shuf(raw[2],r),e:raw[3],d:raw[4]});
+ if(t==='o')return Object.assign(base,{t,q,a:raw[2],e:raw[3],d:raw[4]});
+ if(t==='s')return Object.assign(base,{t,q,g:raw[2],items:shuf(raw[3],r),e:raw[4],d:raw[5]});
+ return Object.assign(base,{t:'r',q,a:raw[2],o:shuf(raw[2],r),e:raw[3],d:raw[4]})}
+const tierIds=(li,t)=>L[li][t].map((_,i)=>li+'-'+t+i);
+const allIds=li=>['k','a','d'].flatMap(t=>tierIds(li,t));
+const ansText=Q=>Q.t==='o'?(Q.a?'O':'X'):Q.t==='s'?Q.items.map(([n,g])=>n+' → '+Q.g[g]).join(', '):Q.t==='r'?Q.a.join(' → '):Q.t==='m2'?Q.a.join(', '):Q.a;
+const TIER={k:'개념',a:'적용',d:'자료'};
+
+/* ───────── 오늘 문제 만들기 (개념 2 · 적용 3 · 자료 2 + 생각 쓰기 + 복습 3) ───────── */
+function buildToday(){const d=today();
+ if(S.today&&S.today.date===d&&S.today.v===2)return S.today;
+ const r=rng(d+'#'+S.lesson);const review=S.lesson>=L.length;const li=Math.min(S.lesson,L.length-1);
+ const lessonIds=review?[]:[...shuf(tierIds(li,'k'),r).slice(0,2),...shuf(tierIds(li,'a'),r).slice(0,3),...shuf(tierIds(li,'d'),r).slice(0,2)];
+ const seen=Object.keys(S.q).filter(id=>IDRE.test(id)&&(Number(id.split('-')[0])!==li||review));
+ const due=seen.filter(id=>S.q[id].due<=d).sort((a,b)=>S.q[a].box-S.q[b].box||(S.q[a].due<S.q[b].due?-1:1));
+ const nRev=review?10:3;let rev=due.slice(0,nRev);
+ if(rev.length<nRev){const done=[];for(let i=0;i<Math.min(S.lesson,L.length);i++)if(i!==li||review)done.push(...allIds(i));rev=rev.concat(shuf(done.filter(x=>!rev.includes(x)),r).slice(0,nRev-rev.length))}
+ const qs=[...lessonIds,...rev].map(id=>getQ(id,r)).filter(Boolean);
+ S.today={v:2,date:d,li:review?-1:li,qs,nL:lessonIds.length,ans:{},first:{},step:review?1:0,start:Date.now(),fin:false,wr:review?null:L[li].wr,wa:''};
+ save();return S.today}
+
+/* ───────── 소리로 읽기 ───────── */
+const canSay='speechSynthesis' in window;
+function say(t){if(!canSay)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='ko-KR';u.rate=.9;speechSynthesis.speak(u)}catch(e){}}
+const sayBtn=t=>canSay?`<button class="say" data-say="${esc(t)}">🔊 읽어 주기</button>`:'';
+
+/* ───────── 화면 전환 ───────── */
+const views=['home','study','sub'];
+function show(v){views.forEach(x=>$(x).classList.toggle('hide',x!==v));scrollTo(0,0)}
+function go(where){if(where==='home'){renderHome();show('home')}else if(where==='study'){renderStudy();show('study')}else{renderSub(where);show('sub')}}
+
+/* ───────── 처음 화면 ───────── */
+function streak(){let n=0,d=today();if(!(S.days[d]&&S.days[d].fin))d=addDays(d,-1);while(S.days[d]&&S.days[d].fin){n++;d=addDays(d,-1)}return n}
+function renderHome(){const d=new Date();$('hDate').textContent=(d.getMonth()+1)+'월 '+d.getDate()+'일 '+'일월화수목금토'[d.getDay()]+'요일';
+ const T=S.today&&S.today.date===today()?S.today:null;const rev=S.lesson>=L.length;const li=Math.min(S.lesson,L.length-1);
+ if(T&&T.fin){$('hUnit').textContent='오늘 공부 끝!';$('hTitle').textContent='참 잘했어요';$('hInfo').textContent='오늘 점수 '+S.days[today()].s+' / '+S.days[today()].n+' · 내일 또 만나요.';$('hStart').textContent='오늘 푼 것 다시 보기'}
+ else if(rev){$('hUnit').textContent='모든 진도를 마쳤어요';$('hTitle').textContent='복습의 날';$('hInfo').textContent='지금까지 배운 것 가운데 10문제를 다시 풀어요.';$('hStart').textContent=T?'이어서 하기':'오늘 공부 시작'}
+ else{const U=UNITS[L[li].u];$('hUnit').textContent=U.s+' · '+U.n;$('hTitle').textContent=(li+1)+'차시. '+L[li].t;$('hInfo').textContent='개념 카드를 읽고 7문제, 생각 쓰기, 복습 3문제를 풀어요. 15분쯤 걸려요.';$('hStart').textContent=T?'이어서 하기':'오늘 공부 시작'}
+ $('hStreak').textContent=streak()+'일';$('hWords').textContent=S.words.reduce((a,i)=>a+L[i].w.length,0)+'개';$('hDays').textContent=Object.values(S.days).filter(x=>x.fin).length+'일';
+ $('hRoute').innerHTML=UNITS.map((U,ui)=>`<div class="unit"><div class="n">${esc(U.n)} <small>${esc(U.s)}</small></div><div class="dots">${L.some(l=>l.u===ui)?'':'<small style="color:var(--soft)">곧 열려요</small>'}${L.map((l,i)=>l.u!==ui?'':`<span class="dot ${i<S.lesson?'done':i===S.lesson?'now':''}" title="${esc(l.t)}">${i+1}</span>`).join('')}</div></div>`).join('')}
+
+/* ───────── 공부 화면 ───────── */
+let CUR=null;
+function renderStudy(){const T=buildToday();CUR=T;
+ if(T.fin)return renderDone(T);
+ if(T.step===0){const l=L[T.li];$('sTtl').textContent='개념 카드';$('sPg').textContent='1 / 3';
+  $('sBody').innerHTML=`<div class="card"><div style="color:var(--soft);font-size:15px">${esc(UNITS[l.u].n)} · ${T.li+1}차시</div><h2>${esc(l.t)}</h2><ul>${l.c.map(c=>`<li>${esc(c)}</li>`).join('')}</ul><div class="wbox">${l.w.map(w=>`<div><b>${esc(w[0])}</b> — ${esc(w[1])}</div>`).join('')}</div><div class="btns">${sayBtn(l.t+'. '+l.c.join(' '))}<button class="btn" id="cardOk" style="margin-left:auto">다 읽었어요</button></div></div>`;
+  $('cardOk').onclick=()=>{T.step=1;save();renderStudy()};return}
+ const page=T.step;const twoPages=T.nL>0&&T.qs.length>T.nL;
+ const range=page===1?(T.nL>0?[0,T.nL]:[0,T.qs.length]):[T.nL,T.qs.length];
+ const title=page===1?(T.li<0?'다시 떠올리기':'오늘 배운 것'):'다시 떠올리기';
+ $('sTtl').textContent=title;$('sPg').textContent=T.li<0?'':(page+1)+' / '+(twoPages?3:2);
+ const graded=range[0] in T.first;
+ let h=`<div class="sheet"><div class="head"><h3>${esc(title)}</h3><span class="score" id="pScore"></span></div>`;
+ for(let i=range[0];i<range[1];i++)h+=qHtml(T,i);
+ if(page===1&&T.wr)h+=`<div class="q wr" id="wrBox"><div class="qt"><span class="qn">✎</span><p><b>생각 쓰기</b> ${esc(T.wr[0])}<span class="tag">점수에 들어가지 않아요</span></p></div><div style="padding-left:38px"><textarea id="wrIn" rows="4" placeholder="여기에 두세 문장으로 써 보세요">${esc(T.wa||'')}</textarea></div><div class="ex good hide" id="wrEx"></div></div>`;
+ h+=`<div class="foot"><button class="btn" id="grade">${graded?'다시 채점하기':'채점하기'}</button></div><p class="msg" id="gMsg" style="text-align:center"></p></div>`;
+ $('sBody').innerHTML=h;
+ const wi=$('wrIn');if(wi)wi.oninput=()=>{T.wa=wi.value;save()};
+ if(graded)gradePage(T,range,page,twoPages);
+ $('grade').onclick=()=>gradePage(T,range,page,twoPages)}
+
+function dataHtml(D){if(!D)return '';
+ if(D.k==='text')return `<div class="data">${esc(D.v).replace(/\n/g,'<br>')}</div>`;
+ if(D.k==='table')return `<div class="data scroll">${D.note?`<div class="dn">${esc(D.note)}</div>`:''}<table class="dt"><tr>${D.head.map(h=>`<th>${esc(h)}</th>`).join('')}</tr>${D.rows.map(r=>`<tr>${r.map((c,i)=>i?`<td>${esc(c)}</td>`:`<th>${esc(c)}</th>`).join('')}</tr>`).join('')}</table></div>`;
+ if(D.k==='see')return `<div class="data pic">${seeSvg(D)}</div>`;
+ if(D.k==='spr')return `<div class="data pic">${sprSvg(D)}</div>`;
+ if(D.k==='tl')return `<div class="data"><div class="tl">${D.items.map(([y,t])=>`<div><b>${esc(y)}</b><span>${esc(t)}</span></div>`).join('')}</div></div>`;
+ return ''}
+function qHtml(T,i){const Q=T.qs[i],A=T.ans[i];const isRev=T.li<0||(T.nL>0&&i>=T.nL);
+ const tag=`<span class="tag">${isRev?'복습 · '+esc(L[Q.li].t):TIER[Q.tier]}</span>`;
+ let b=Q.t==='map2'?`<div class="mapq">${gridSvg(Q.cells)}</div>`:dataHtml(Q.d);
+ if(Q.t==='m'||Q.t==='map2')b+=`<div class="opts">${Q.o.map((o,k)=>`<button class="opt ${A===o?'sel':''}" data-i="${i}" data-v="${k}">${'①②③④'[k]} ${esc(o)}</button>`).join('')}</div>`;
+ else if(Q.t==='m2')b+=`<div class="opts"><div class="hint2">두 개를 골라요 (${(A||[]).length}/2)</div>${Q.o.map((o,k)=>`<button class="opt ${A&&A.includes(o)?'sel':''}" data-i="${i}" data-v="${k}">${'①②③④'[k]} ${esc(o)}</button>`).join('')}</div>`;
+ else if(Q.t==='o')b+=`<div class="opts ox">${[true,false].map(v=>`<button class="opt ${A===v?'sel':''}" data-i="${i}" data-v="${v}" aria-label="${v?'맞아요':'틀려요'}">${v?'O':'X'}</button>`).join('')}</div>`;
+ else if(Q.t==='s')b+=`<div class="opts">${Q.items.map(([n],k)=>`<div class="srow"><span>${esc(n)}</span>${Q.g.map((g,gi)=>`<button class="opt ${A&&A[k]===gi?'sel':''}" data-i="${i}" data-k="${k}" data-v="${gi}">${esc(g)}</button>`).join('')}</div>`).join('')}</div>`;
+ else{const seq=A||[];b+=`<div class="opts"><div class="ord">${Q.o.map((o,k)=>{const n=seq.indexOf(k);return`<button class="opt ${n>=0?'sel':''}" data-i="${i}" data-v="${k}">${n>=0?`<i>${n+1}</i>`:''}${esc(o)}</button>`}).join('')}<button class="reset" data-i="${i}" data-reset="1">처음부터</button></div></div>`}
+ return `<div class="q" id="q${i}"><div class="qt"><span class="qn">${i+1}</span><p>${esc(Q.q)}${tag}</p></div>${b}<div class="ex hide" id="ex${i}"></div></div>`}
+
+function pick(btn){const T=CUR;const i=+btn.dataset.i,Q=T.qs[i];const q=$('q'+i);if(q.classList.contains('locked'))return;
+ if(btn.dataset.reset){delete T.ans[i]}
+ else if(Q.t==='m'||Q.t==='map2')T.ans[i]=Q.o[+btn.dataset.v];
+ else if(Q.t==='m2'){let a=(T.ans[i]||[]).slice();const v=Q.o[+btn.dataset.v];if(a.includes(v))a=a.filter(x=>x!==v);else{a.push(v);if(a.length>2)a.shift()}T.ans[i]=a}
+ else if(Q.t==='o')T.ans[i]=btn.dataset.v==='true';
+ else if(Q.t==='s'){const a=T.ans[i]||[];a[+btn.dataset.k]=+btn.dataset.v;T.ans[i]=a}
+ else{const a=T.ans[i]||[];const v=+btn.dataset.v;if(!a.includes(v))a.push(v);T.ans[i]=a}
+ if(T===S.today)save();q.outerHTML=qHtml(T,i);const nq=$('q'+i);if(T.marked&&T.marked[i]!==undefined)paint(nq,i,T.marked[i])}
+
+const isRight=(Q,A)=>{if(A===undefined||A===null)return false;
+ if(Q.t==='m2')return A.length===2&&Q.a.every(x=>A.includes(x));
+ if(Q.t==='s')return Q.items.every(([,g],k)=>A[k]===g);
+ if(Q.t==='r')return A.length===Q.a.length&&A.every((k,n)=>Q.o[k]===Q.a[n]);
+ return A===Q.a};
+const answered=(Q,A)=>A!==undefined&&(Q.t==='m2'?A.length===2:Q.t==='s'?Q.items.every((_,k)=>A[k]!==undefined):Q.t==='r'?A.length===Q.o.length:true);
+
+function paint(q,i,ok){const T=CUR,Q=T.qs[i];q.querySelector('.mark')?.remove();
+ q.insertAdjacentHTML('afterbegin',ok?'<svg class="mark" viewBox="0 0 62 62"><ellipse cx="31" cy="31" rx="26" ry="23" fill="none" stroke="var(--red)" stroke-width="4" transform="rotate(-12 31 31)"/></svg>':'<svg class="mark" viewBox="0 0 62 62"><path d="M14 50 50 12" stroke="var(--red)" stroke-width="5" stroke-linecap="round"/></svg>');
+ const ex=$('ex'+i);ex.classList.remove('hide');ex.classList.toggle('good',ok);
+ ex.innerHTML=ok?(Q.e?esc(Q.e):'맞았어요!'):`정답: <b>${esc(ansText(Q))}</b>${Q.e?'<br>'+esc(Q.e):''}<br><small>고쳐서 다시 채점할 수 있어요.</small>`;
+ if(ok){q.classList.add('locked');q.querySelectorAll('.opt').forEach(b=>{const v=b.dataset.v;if(Q.t==='o'?String(Q.a)===v:(Q.t==='m'||Q.t==='map2')?Q.o[+v]===Q.a:Q.t==='m2'?Q.a.includes(Q.o[+v]):false)b.classList.add('right')})}}
+
+function markPage(T,range,showMsg){T.marked=T.marked||{};let s=0;
+ for(let i=range[0];i<range[1];i++){const ok=isRight(T.qs[i],T.ans[i]);T.marked[i]=ok;paint($('q'+i),i,ok);if(T.first[i])s++}
+ $('pScore').textContent=s+' / '+(range[1]-range[0])}
+
+function gradePage(T,range,page,twoPages){
+ for(let i=range[0];i<range[1];i++)if(!answered(T.qs[i],T.ans[i])){$('gMsg').textContent=(i+1)+'번 문제를 아직 다 풀지 않았어요.';$('q'+i).scrollIntoView({behavior:'smooth',block:'center'});return}
+ if(page===1&&T.wr&&$('wrIn')){T.wa=$('wrIn').value;if(T.wa.replace(/\s/g,'').length<8){$('gMsg').textContent='생각 쓰기를 한두 문장 써 주세요.';$('wrBox').scrollIntoView({behavior:'smooth',block:'center'});return}
+  const we=$('wrEx');we.classList.remove('hide');we.innerHTML='이렇게 쓸 수도 있어요: '+esc(T.wr[1])}
+ const firstTime=!(range[0] in T.first);
+ if(firstTime){const d=today();T.fa=T.fa||{};for(let i=range[0];i<range[1];i++){const Q=T.qs[i],ok=isRight(Q,T.ans[i]);T.first[i]=ok;T.fa[i]=JSON.parse(JSON.stringify(T.ans[i]));
+  const rec=S.q[Q.id]||{box:0,due:d,r:0,w:0};if(ok){rec.box=Math.min(rec.box+1,5);rec.r++}else{rec.box=0;rec.w++}rec.due=addDays(d,[1,2,4,7,14,30][rec.box]);rec.last=d;S.q[Q.id]=rec}}
+ markPage(T,range,true);save();
+ const allOk=(()=>{for(let i=range[0];i<range[1];i++)if(!T.marked[i])return false;return true})();
+ const isLast=!(page===1&&twoPages);
+ const foot=document.querySelector('.foot');
+ foot.innerHTML=`<button class="btn" id="grade">다시 채점하기</button><button class="btn" id="next" style="background:var(--red);border-color:var(--red)">${isLast?'공부 끝내기':'다음 쪽으로'}</button>`;
+ $('grade').onclick=()=>gradePage(T,range,page,twoPages);
+ $('gMsg').textContent=allOk?'모두 맞았어요!':'틀린 문제는 고쳐서 다시 채점할 수 있어요. 점수는 처음 채점한 것으로 남아요.';
+ $('next').onclick=()=>{if(isLast)finish(T);else{T.step=2;save();renderStudy()}}}
+
+function finish(T){const d=today();let s=0,n=T.qs.length;for(let i=0;i<n;i++)if(T.first[i])s++;
+ let lOk=0;for(let i=0;i<T.nL;i++)if(T.first[i])lOk++;
+ let adv=false;if(T.li>=0){adv=T.nL===0||lOk/T.nL>=.8;if(adv&&S.lesson===T.li){S.lesson++;if(!S.words.includes(T.li))S.words.push(T.li)}}
+ T.fin=true;T.adv=adv;T.secs=Math.round((Date.now()-T.start)/1000);S.days[d]={fin:true,s,n,li:T.li,t:T.secs};queueReport(T);save();renderDone(T);sendMail(d,false)}
+
+function renderDone(T){const D=S.days[T.date]||{s:0,n:T.qs.length};$('sTtl').textContent='오늘 공부 끝';$('sPg').textContent='';
+ const l=T.li>=0?L[T.li]:null;const m=Math.floor((T.secs||0)/60),sec=(T.secs||0)%60;
+ let msg=T.li<0?'복습을 마쳤어요. 내일도 다시 떠올려 봐요.':T.adv?(T.li+1<L.length?'내일은 '+(T.li+2)+'차시 「'+L[T.li+1].t+'」 공부를 해요.':'모든 차시를 마쳤어요! 내일부터는 복습의 날이에요.'):'오늘 차시는 내일 한 번 더 공부해요. 그러면 더 잘 기억할 수 있어요.';
+ $('sBody').innerHTML=`<div class="card done"><svg class="stamp" viewBox="0 0 170 170" aria-hidden="true"><circle cx="85" cy="85" r="76" fill="none" stroke="var(--red)" stroke-width="6"/><circle cx="85" cy="85" r="64" fill="none" stroke="var(--red)" stroke-width="2"/><text x="85" y="78" text-anchor="middle" font-family="Jua,sans-serif" font-size="26" fill="var(--red)">참 잘했어요</text><text x="85" y="112" text-anchor="middle" font-family="Jua,sans-serif" font-size="20" fill="var(--red)">${esc(T.date.slice(5).replace('-','.'))}</text></svg>
+ <div class="big">${D.s} / ${D.n}</div><p>푼 시간 ${m}분 ${sec}초 · ${streak()}일 연속 공부</p>
+ ${l&&T.adv?`<p class="jua" style="font-size:20px;margin-top:14px">새로 모은 낱말</p><div class="chips">${l.w.map(w=>`<span class="chip">${esc(w[0])}</span>`).join('')}</div>`:''}
+ <p>${esc(msg)}</p><p class="msg" id="mailNote" style="color:var(--soft)">${mailNote(T.date)}</p><div class="btns" style="justify-content:center"><button class="btn" data-go="home">처음으로</button><button data-review="1">푼 문제 다시 보기</button></div></div>`}
+
+function renderReviewSheet(){const T=S.today;CUR=T;$('sTtl').textContent='오늘 푼 문제';
+ $('sBody').innerHTML=`<div class="sheet">${T.qs.map((_,i)=>qHtml(T,i)).join('')}<div class="foot"><button class="btn" data-go="home">처음으로</button></div></div>`;
+ T.qs.forEach((Q,i)=>{const q=$('q'+i);paint(q,i,!!T.first[i]);q.classList.add('locked')})}
+
+/* ───────── 낱말 도감·오답 노트·기록·부모님 ───────── */
+let parentOk=false;
+function renderSub(w){const B=$('subBody');
+ if(w==='words'){$('subTtl').textContent='낱말 도감';
+  B.innerHTML=UNITS.map((U,ui)=>`<h3 style="margin:16px 0 8px">${esc(U.n)}</h3><div class="grid">${L.map((l,i)=>l.u!==ui?'':l.w.map(x=>S.words.includes(i)?`<div class="wcard"><b>${esc(x[0])}</b><span>${esc(x[1])}</span></div>`:`<div class="wcard lock"><b>? ? ?</b><span>${i+1}차시를 마치면 모아요</span></div>`).join('')).join('')}</div>`).join('')}
+ else if(w==='wrong'){$('subTtl').textContent='오답 노트';
+  const ids=Object.keys(S.q).filter(id=>S.q[id].w>0).sort((a,b)=>S.q[b].w-S.q[a].w);
+  B.innerHTML=ids.length?`<div class="panel"><p>틀린 적 있는 문제예요. 복습 문제로 다시 나와요.</p><button class="btn" id="wPractice">틀린 문제 다시 풀기 (${Math.min(ids.length,10)}문제)</button></div><div class="list">${ids.map(id=>{const Q=getQ(id,rng(id));if(!Q)return'';return`<div class="item"><small>${esc(L[Q.li].t)} · ${TIER[Q.tier]} · ${S.q[id].w}번 틀림</small><div>${esc(Q.t==='map2'?'그림지도 보고 방위 찾기':Q.q)}</div><div style="color:var(--red)">정답: ${esc(Q.t==='map2'?'지도의 위쪽이 북쪽이에요':ansText(Q))}</div></div>`}).join('')}</div>`:'<div class="panel"><p>아직 틀린 문제가 없어요.</p></div>';
+  const p=$('wPractice');if(p)p.onclick=()=>practice(ids.slice(0,10))}
+ else if(w==='records'){$('subTtl').textContent='기록 보기';
+  const now=new Date(),y=now.getFullYear(),mo=now.getMonth();const first=new Date(y,mo,1).getDay(),dim=new Date(y,mo+1,0).getDate();
+  let cal='일월화수목금토'.split('').map(x=>`<div class="h">${x}</div>`).join('');for(let i=0;i<first;i++)cal+='<div></div>';
+  for(let d=1;d<=dim;d++){const k=y+'-'+pad(mo+1)+'-'+pad(d),D=S.days[k];cal+=`<div class="c ${D&&D.fin?'s':''} ${k===today()?'t':''}" title="${D?D.s+'/'+D.n:''}">${D&&D.fin?D.s+'/'+D.n:d}</div>`}
+  const st=UNITS.map((U,ui)=>{let r=0,n=0;for(const id in S.q){if(L[+id.split('-')[0]].u===ui){r+=S.q[id].r;n+=S.q[id].r+S.q[id].w}}return{U,p:n?Math.round(r/n*100):null}});
+  B.innerHTML=`<div class="panel"><h3>${mo+1}월 공부 달력</h3><div class="cal">${cal}</div></div><div class="panel"><h3>단원별 맞힌 비율</h3>${st.map(x=>`<div class="rowbar"><div class="l"><span>${esc(x.U.n)}</span><b>${x.p===null?'아직 없음':x.p+'%'}</b></div><div class="t"><i style="width:${x.p||0}%"></i></div></div>`).join('')}</div>`}
+ else if(w==='parent'){$('subTtl').textContent='부모님';
+  if(!parentOk){const set=!S.pin;B.innerHTML=`<div class="panel" style="text-align:center"><h3>${set?'부모님 비밀번호 만들기':'비밀번호를 넣어 주세요'}</h3><p>${set?'숫자 4자리로 정해 주세요.':''}</p><input class="pin" id="pin" type="password" inputmode="numeric" maxlength="4" autocomplete="off"><button class="btn" id="pinOk">확인</button><p class="msg" id="pinMsg"></p></div>`;
+   $('pinOk').onclick=()=>{const v=$('pin').value;if(!/^\d{4}$/.test(v)){$('pinMsg').textContent='숫자 4자리를 넣어 주세요.';return}if(set){S.pin=v;save()}else if(v!==S.pin){$('pinMsg').textContent='비밀번호가 달라요.';return}parentOk=true;renderSub('parent')};return}
+  B.innerHTML=`<div class="panel"><h3>진도 바꾸기</h3><p>지금은 ${S.lesson>=L.length?'복습의 날':(S.lesson+1)+'차시'}예요. 바꾸면 내일부터 적용돼요. 오늘 공부를 아직 시작하지 않았다면 바로 바뀌어요.</p><select id="pLesson">${L.map((l,i)=>`<option value="${i}" ${i===S.lesson?'selected':''}>${i+1}차시 · ${esc(l.t)} (${esc(UNITS[l.u].s)})</option>`).join('')}<option value="${L.length}" ${S.lesson>=L.length?'selected':''}>모두 마침 · 복습의 날</option></select><div class="btns"><button class="btn" id="pSet">바꾸기</button></div><p class="msg" id="pMsg"></p></div>
+  <div class="panel"><h3>이번 주 리포트</h3>${weekReport()}</div>
+  <div class="panel" id="mailPanel"></div>
+  <div class="panel"><h3>기기 옮기기</h3><p>아래 기록 코드를 복사해서 새 기기의 같은 칸에 붙여 넣고 "가져오기"를 누르세요.</p><textarea id="pCode" rows="3"></textarea><div class="btns"><button id="pExp">기록 코드 만들기</button><button id="pCopy">복사</button><button id="pImp">가져오기</button></div><p class="msg" id="pCMsg"></p></div>
+  <div class="panel"><h3>처음부터 다시</h3><p>모든 기록을 지워요. 되돌릴 수 없어요.</p><button id="pReset">기록 지우기</button><p class="msg" id="pRMsg"></p></div>`;
+  $('pSet').onclick=()=>{S.lesson=+$('pLesson').value;for(let i=0;i<Math.min(S.lesson,L.length);i++)if(!S.words.includes(i))S.words.push(i);if(S.today&&S.today.date===today()&&!Object.keys(S.today.first).length&&S.today.step<=1)S.today=null;save();$('pMsg').textContent='바꿨어요.'};
+  $('pExp').onclick=()=>{$('pCode').value=btoa(unescape(encodeURIComponent(JSON.stringify(S))))};
+  $('pCopy').onclick=()=>{const v=$('pCode').value;if(!v){$('pCMsg').textContent='먼저 기록 코드를 만들어 주세요.';return}navigator.clipboard.writeText(v).then(()=>$('pCMsg').textContent='복사했어요.',()=>{$('pCode').select();$('pCMsg').textContent='코드를 길게 눌러 복사해 주세요.'})};
+  $('pImp').onclick=()=>{try{const o=JSON.parse(decodeURIComponent(escape(atob($('pCode').value.trim()))));if(!o||!o.days||!o.q)throw 0;S=Object.assign(fresh(),o);save();$('pCMsg').textContent='가져왔어요.'}catch(e){$('pCMsg').textContent='코드가 올바르지 않아요.'}};
+  renderMailPanel();
+  let armed=false;$('pReset').onclick=()=>{if(!armed){armed=true;$('pRMsg').textContent='정말 지우려면 한 번 더 누르세요.';return}const pin=S.pin,mail=S.mail;S=fresh();S.pin=pin;S.mail={on:mail.on,to:mail.to,log:{}};save();$('pRMsg').textContent='모두 지웠어요.'}}}
+
+function weekReport(){let days=0,s=0,n=0,t=0;for(let k=0;k<7;k++){const D=S.days[addDays(today(),-k)];if(D&&D.fin){days++;s+=D.s;n+=D.n;t+=D.t||0}}
+ const weak=Object.keys(S.q).filter(id=>S.q[id].w>0).reduce((m,id)=>{const li=+id.split('-')[0];m[li]=(m[li]||0)+S.q[id].w;return m},{});
+ const top=Object.entries(weak).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([li,w])=>`${+li+1}차시 「${esc(L[li].t)}」 ${w}번`);
+ return `<p>최근 7일 동안 <b>${days}일</b> 공부했어요. 맞힌 비율 <b>${n?Math.round(s/n*100):0}%</b>, 하루 평균 <b>${days?Math.round(t/days/60):0}분</b>.</p><p>많이 틀린 차시: ${top.length?top.join(', '):'없음'}</p>`}
+
+function practice(ids){const r=rng('p'+Date.now());const qs=ids.map(id=>getQ(id,r)).filter(Boolean);const P={qs,ans:{},first:{},nL:0,marked:{}};
+ CUR=P;$('sTtl').textContent='틀린 문제 다시 풀기';$('sPg').textContent='';
+ $('sBody').innerHTML=`<div class="sheet"><div class="head"><h3>다시 풀기</h3><span class="score" id="pScore"></span></div>${qs.map((_,i)=>qHtml(P,i)).join('')}<div class="foot"><button class="btn" id="grade">채점하기</button><button id="pBack" data-go="home">처음으로</button></div><p class="msg" id="gMsg" style="text-align:center"></p></div>`;
+ show('study');
+ $('grade').onclick=()=>{for(let i=0;i<qs.length;i++)if(!answered(qs[i],P.ans[i])){$('gMsg').textContent=(i+1)+'번 문제를 아직 다 풀지 않았어요.';return}let s=0;qs.forEach((Q,i)=>{const ok=isRight(Q,P.ans[i]);P.marked[i]=ok;paint($('q'+i),i,ok);if(ok)s++});$('pScore').textContent=s+' / '+qs.length;$('gMsg').textContent='연습 문제는 기록에 남지 않아요.'};
+}
+
+/* ───────── 보호자 메일 (claude.ai에 연결한 Gmail로 보냄) ───────── */
+const KD=d=>{const [y,m,dd]=d.split('-').map(Number);return m+'월 '+dd+'일'};
+function ansOf(Q,A){if(A===undefined||A===null)return '(안 풂)';
+ if(Q.t==='o')return A?'O':'X';
+ if(Q.t==='s')return Q.items.map(([n],k)=>n+' → '+(A[k]!==undefined&&A[k]!==null?Q.g[A[k]]:'-')).join(', ');
+ if(Q.t==='r')return A.map(k=>Q.o[k]).join(' → ');
+ if(Q.t==='m2')return A.join(', ');
+ return String(A)}
+const qText=Q=>Q.t==='map2'?Q.q+' (지도 윗줄: '+Q.cells.slice(0,3).join('·')+' / 가운뎃줄: '+Q.cells.slice(3,6).join('·')+' / 아랫줄: '+Q.cells.slice(6).join('·')+')':Q.q;
+const dataText=D=>!D?'':D.k==='text'?D.v.replace(/\n/g,' / '):D.k==='table'?(D.note?D.note+': ':'')+[D.head,...D.rows].map(r=>r.join(' | ')).join(' / '):D.k==='tl'?D.items.map(x=>x.join(' ')).join(' → '):'';
+const TYPE={m:'고르기',m2:'두 개 고르기',map2:'지도',o:'O/X',s:'나누기',r:'순서'};
+function queueReport(T){const d=T.date,D=S.days[d];
+ const rows=T.qs.map((Q,i)=>({Q,i,rev:T.li<0||(T.nL>0&&i>=T.nL),ok:!!T.first[i],fixed:!T.first[i]&&!!(T.marked&&T.marked[i]),a:(T.fa||{})[i]}));
+ const lesson=rows.filter(r=>!r.rev),rev=rows.filter(r=>r.rev);const lOk=lesson.filter(r=>r.ok).length,rOk=rev.filter(r=>r.ok).length;
+ const wrong=rows.filter(r=>!r.ok),fixed=wrong.filter(r=>r.fixed).length;const l=T.li>=0?L[T.li]:null;
+ const pct=lesson.length?Math.round(lOk/lesson.length*100):null;const mm=Math.floor(T.secs/60),ss=T.secs%60;
+ const notes=[];
+ if(l){if(pct>=90)notes.push(`오늘 차시 「${l.t}」에서는 ${lesson.length}문항 가운데 ${lOk}문항을 처음에 맞혀 핵심 내용을 이해한 것으로 보입니다.`);
+  else if(pct>=70)notes.push(`오늘 차시 「${l.t}」에서는 ${lesson.length}문항 가운데 ${lOk}문항을 맞혔습니다. 대체로 이해했지만 틀린 ${lesson.length-lOk}문항의 내용은 아직 정확하지 않습니다.`);
+  else notes.push(`오늘 차시 「${l.t}」에서는 ${lesson.length}문항 가운데 ${lOk}문항만 맞혀 이해가 부족합니다. 내일 같은 차시를 한 번 더 공부하도록 진도를 멈춰 두었습니다.`)}
+ if(rev.length){const rw=rev.filter(r=>!r.ok);notes.push(rw.length?`복습 ${rev.length}문항 가운데 ${rw.length}문항을 틀렸습니다. 잊은 내용: ${[...new Set(rw.map(r=>'「'+L[r.Q.li].t+'」'))].join(', ')}.`:`복습 ${rev.length}문항은 모두 맞혀 지난 내용을 기억하고 있습니다.`)}
+ const tl=t=>lesson.filter(r=>r.Q.tier===t),tOk=t=>tl(t).filter(r=>r.ok).length;
+ const tierLine=['k','a','d'].filter(t=>tl(t).length).map(t=>TIER[t]+' '+tOk(t)+'/'+tl(t).length).join(' · ');
+ if(tl('k').length&&tOk('k')<tl('k').length)notes.push(`개념 문제 ${tl('k').length}문항 가운데 ${tl('k').length-tOk('k')}문항을 틀려, 오늘 배운 낱말의 뜻이 아직 정확하지 않습니다.`);
+ if(tl('a').length&&tOk('a')<tl('a').length)notes.push(`적용 문제(새로운 상황에 개념 쓰기) ${tl('a').length}문항 가운데 ${tl('a').length-tOk('a')}문항을 틀렸습니다.`+(tOk('k')===tl('k').length?' 낱말 뜻은 알지만 실제 예와 연결하는 연습이 더 필요합니다.':''));
+ if(tl('d').length&&tOk('d')<tl('d').length)notes.push(`자료(글·표·연표·지도)를 읽고 답하는 문제 ${tl('d').length}문항 가운데 ${tl('d').length-tOk('d')}문항을 틀렸습니다. 자료에서 답의 근거가 되는 부분을 손가락으로 짚어 보게 하면 도움이 됩니다.`);
+ if(l&&tOk('k')===tl('k').length&&tOk('a')===tl('a').length&&tOk('d')===tl('d').length)notes.push('개념, 적용, 자료 문제를 모두 맞혀 이 차시는 충분히 이해한 것으로 보입니다.');
+ const byT=t=>wrong.filter(r=>r.Q.t===t).length;
+ if(byT('s')+byT('r'))notes.push(`여러 항목을 한꺼번에 판단하는 나누기·순서 문제에서 ${byT('s')+byT('r')}문항을 틀렸습니다. 한 항목만 틀려도 오답이 되므로 항목마다 따져 보는 습관이 필요합니다.`);
+ if(byT('o'))notes.push(`O/X 문제에서 ${byT('o')}문항을 틀렸습니다. 문장 속 "만", "모두", "한 번도" 같은 말을 끝까지 읽지 않았을 수 있습니다.`);
+if(byT('m2'))notes.push(`두 개 고르기 문제에서 ${byT('m2')}문항을 틀렸습니다. 하나만 확실히 알고 나머지는 짐작으로 골랐을 수 있습니다.`);
+ if(byT('map2'))notes.push('지도에서 방위를 찾는 문제를 틀렸습니다. 지도의 위쪽이 북쪽이라는 기준을 다시 짚어 주세요.');
+ if(wrong.length)notes.push(`틀린 ${wrong.length}문항 가운데 ${fixed}문항은 해설을 보고 스스로 고쳤습니다.`+(fixed<wrong.length?` ${wrong.length-fixed}문항은 고치지 않고 넘어갔습니다.`:''));
+ if(T.secs<150&&D.n>=7&&D.s/D.n<.7)notes.push(`풀이 시간이 ${mm}분 ${ss}초로 짧은데 점수가 낮습니다. 문제를 끝까지 읽고 골랐는지 확인이 필요합니다.`);
+ const next=T.li<0?'복습의 날 계속':T.adv?(T.li+1<L.length?`${T.li+2}차시 「${L[T.li+1].t}」`:'모든 차시 끝, 복습의 날'):`${T.li+1}차시 「${l.t}」 한 번 더`;
+ let wd=0,ws=0,wn=0;for(let k=0;k<7;k++){const X=S.days[addDays(d,-k)];if(X&&X.fin){wd++;ws+=X.s;wn+=X.n}}
+ const subj=`[오늘의 과학] ${KD(d)} · ${l?(T.li+1)+'차시 '+l.t:'복습의 날'} — ${D.s}/${D.n}`;
+ const td='padding:6px 8px;border:1px solid #e6dcc4;vertical-align:top;font-size:14px';const th=td+';background-color:#f4efe2;text-align:left';
+ const row=(k,v)=>`<tr><th style="${th};width:120px">${esc(k)}</th><td style="${td}">${esc(v)}</td></tr>`;
+ let h=`<div style="font-family:'Apple SD Gothic Neo','Malgun Gothic',sans-serif;color:#1f2a37;max-width:680px;line-height:1.6">`;
+ h+=`<h2 style="color:#2e7d5b;margin:0 0 4px">오늘의 과학 · ${esc(KD(d))} 공부 결과</h2><p style="margin:0 0 14px;color:#6b7280">${esc(l?UNITS[l.u].s+' · '+UNITS[l.u].n:'복습의 날')}</p>`;
+ h+=`<table style="border-collapse:collapse;width:100%;margin-bottom:16px">${row('오늘 공부',l?(T.li+1)+'차시 「'+l.t+'」':'복습 '+D.n+'문항')}${row('점수(처음 채점)',D.s+' / '+D.n)}${lesson.length?row('오늘 차시',lOk+' / '+lesson.length+' ('+pct+'%) · '+tierLine):''}${rev.length?row('복습',rOk+' / '+rev.length):''}${row('걸린 시간',mm+'분 '+ss+'초')}${row('내일 공부',next)}${row('최근 7일',wd+'일 공부 · 맞힌 비율 '+(wn?Math.round(ws/wn*100):0)+'%')}</table>`;
+ h+=`<h3 style="margin:0 0 6px">교사 소견</h3><ul style="margin:0 0 16px;padding-left:20px">${notes.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`;
+ h+=`<h3 style="margin:0 0 6px">문항별 결과</h3><table style="border-collapse:collapse;width:100%;margin-bottom:16px"><tr><th style="${th}">번호</th><th style="${th}">문제</th><th style="${th}">아이의 처음 답</th><th style="${th}">정답</th><th style="${th}">결과</th></tr>`;
+ rows.forEach(r=>{const bg=r.ok?'':'background-color:#fdeeea;';h+=`<tr><td style="${td};${bg}">${r.i+1}<br><span style="color:#6b7280;font-size:12px">${r.rev?'복습':TIER[r.Q.tier]} · ${TYPE[r.Q.t]}</span></td><td style="${td};${bg}">${esc(qText(r.Q))}${r.Q.d?'<br><span style="color:#6b7280;font-size:12px">자료: '+esc(dataText(r.Q.d))+'</span>':''}${r.rev?'<br><span style="color:#6b7280;font-size:12px">'+esc(L[r.Q.li].t)+'</span>':''}</td><td style="${td};${bg}">${esc(ansOf(r.Q,r.a))}</td><td style="${td};${bg}">${esc(ansText(r.Q))}</td><td style="${td};${bg};white-space:nowrap">${r.ok?'○':r.fixed?'✗ → 고침':'✗'}</td></tr>`});
+ h+=`</table>`;
+ if(l){h+=`<h3 style="margin:0 0 6px">오늘 배운 내용</h3><ul style="margin:0 0 8px;padding-left:20px">${l.c.map(c=>`<li>${esc(c)}</li>`).join('')}</ul><p style="margin:0 0 16px">새 낱말: ${l.w.map(w=>`<b>${esc(w[0])}</b>(${esc(w[1])})`).join(', ')}</p>`;
+  if(T.wr)h+=`<h3 style="margin:0 0 6px">생각 쓰기 (점수에 넣지 않음)</h3><p style="margin:0 0 4px"><b>문제</b> ${esc(T.wr[0])}</p><p style="margin:0 0 4px;background-color:#fff8e1;padding:8px 10px;white-space:pre-wrap"><b>아이 답</b> ${esc(T.wa||'(안 씀)')}</p><p style="margin:0 0 16px;color:#6b7280"><b>예시 답</b> ${esc(T.wr[1])}<br>질문에 답했는지, 까닭이나 자기 경험이 들어갔는지 봐 주세요.</p>`;
+  h+=`<h3 style="margin:0 0 6px">집에서 해 보기</h3><p style="margin:0 0 16px;background-color:#e8f4ee;padding:10px 12px">${esc(TALK[T.li])}</p>`}
+ h+=`<p style="color:#6b7280;font-size:12px">오늘의 과학 앱이 아이의 풀이 기록으로 자동으로 만든 메일입니다. 점수는 처음 채점한 결과이며, 다시 풀어 맞힌 문제는 "고침"으로 표시했습니다.</p></div>`;
+ const txt=[subj,'','점수 '+D.s+'/'+D.n+' · 걸린 시간 '+mm+'분 '+ss+'초 · 내일: '+next,'',...notes,'',...(T.wr?['','생각 쓰기: '+T.wr[0],'아이 답: '+(T.wa||'(안 씀)')]:[]),'','틀린 문제:',...wrong.map(r=>`${r.i+1}. ${qText(r.Q)} / 아이 답: ${ansOf(r.Q,r.a)} / 정답: ${ansText(r.Q)}`)].join('\n');
+ S.mail.log[d]={st:'pending',subj,html:h,txt,at:Date.now()};
+ const ks=Object.keys(S.mail.log).sort();while(ks.length>14)delete S.mail.log[ks.shift()]}
+
+let mcpP=null;
+function getMcp(){if(!mcpP)mcpP=(async()=>{try{return window.claude&&window.claude.use?await window.claude.use('mcp'):null}catch(e){return null}})();return mcpP}
+const MAILERR={no_mcp:'이 화면에서는 메일을 보낼 수 없어요. claude.ai나 오늘의 과학 앱에서 열어 주세요.',no_to:'받는 메일 주소를 먼저 넣어 주세요.',server_not_connected:'Gmail이 연결되어 있지 않아요. claude.ai 설정 → 커넥터에서 Gmail을 연결해 주세요.',needs_reauth:'Gmail 연결이 끊겼어요. claude.ai 설정 → 커넥터에서 Gmail을 다시 연결해 주세요.',selection_required:'Gmail 연결이 여러 개예요. 화면에 뜨는 창에서 하나를 골라 주세요.',approval_required:'메일 보내기를 허락해야 해요. "시험 메일 보내기"를 눌러 허락해 주세요.',not_in_manifest:'메일 보내기가 허락되지 않았어요. "시험 메일 보내기"를 눌러 다시 허락해 주세요.',consent_required:'메일 보내기를 허락해야 해요. "시험 메일 보내기"를 눌러 허락해 주세요.',blocked_by_policy:'계정 설정 때문에 메일을 보낼 수 없어요.',not_granted:'이 화면에서는 메일을 보낼 수 없어요.',capability_disabled:'이 화면에서는 메일을 보낼 수 없어요.'};
+const mailErr=c=>MAILERR[c]||('메일을 보내지 못했어요. ('+c+')');
+const okTo=t=>/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(t||'');
+async function sendMail(d,manual){const E=S.mail.log[d];if(!E||E.st==='sent'||E.st==='sending')return;if(!S.mail.on&&!manual)return;
+ const to=(S.mail.to||'').trim();if(!okTo(to)){E.st='pending';E.err='no_to';save();updMail(d);return}
+ const mcp=await getMcp();if(!mcp){E.st='pending';E.err='no_mcp';save();updMail(d);return}
+ E.st='sending';save();updMail(d);
+ try{await mcp.callTool('Gmail','send_message',{to:[to],subject:E.subj,htmlBody:E.html,body:E.txt});E.st='sent';E.err='';E.sentAt=Date.now()}
+ catch(e){const c=(e&&e.code)||'upstream_error';E.err=c;E.st=(c==='server_unavailable'||c==='cancelled'||c==='response_too_large'||(c==='upstream_error'&&!e.retryable))?'unknown':'fail'}
+ save();updMail(d)}
+function mailNote(d){const E=S.mail.log[d];if(!E||!S.mail.on)return '';return E.st==='sent'?'오늘 공부 결과를 부모님께 메일로 보냈어요.':E.st==='sending'?'부모님께 메일을 보내는 중이에요…':'부모님 메일은 나중에 보낼게요.'}
+function updMail(d){const n=$('mailNote');if(n)n.textContent=mailNote(d);if($('mailPanel')&&!$('sub').classList.contains('hide'))renderMailPanel()}
+function renderMailPanel(){const P=$('mailPanel');if(!P)return;const ks=Object.keys(S.mail.log).sort().reverse();
+ const stTxt=E=>E.st==='sent'?'보냄':E.st==='sending'?'보내는 중':E.st==='unknown'?'보냈는지 확인 안 됨':E.st==='pending'?'아직 안 보냄':'못 보냄';
+ const why=E=>E.st==='sent'||!E.err?'':E.st==='unknown'?'받은편지함을 먼저 확인하고, 없을 때만 다시 보내세요.':mailErr(E.err);
+ P.innerHTML=`<h3>메일 알림</h3><p>아이가 하루치를 끝내면 점수, 문항별 결과, 교사 소견을 메일로 보내요. 이 기기에서 claude.ai에 로그인한 계정에 연결된 Gmail로 보내요.</p>
+ <label style="display:flex;gap:10px;align-items:center;margin:6px 0 10px"><input type="checkbox" id="mOn" style="width:24px;height:24px" ${S.mail.on?'checked':''}> 하루치를 끝내면 메일 보내기</label>
+ <label for="mTo" style="font-size:15px">받는 메일 주소</label><input id="mTo" type="email" autocomplete="email" value="${esc(S.mail.to||'')}">
+ <div class="btns"><button id="mSave">주소 저장</button><button class="btn" id="mTest">시험 메일 보내기</button><button id="mFlush">밀린 메일 보내기</button></div><p class="msg" id="mMsg"></p>
+ ${ks.length?`<div style="font-size:15px">${ks.map(k=>{const E=S.mail.log[k];const w=why(E);return`<div class="srow"><span>${esc(KD(k))} · ${esc(stTxt(E))}${w?'<br><small style="color:var(--red)">'+esc(w)+'</small>':''}</span>${E.st!=='sent'&&E.st!=='sending'?`<button data-resend="${esc(k)}">다시 보내기</button>`:''}</div>`}).join('')}</div>`:''}`;
+ $('mOn').onchange=e=>{S.mail.on=e.target.checked;save()};
+ $('mSave').onclick=()=>{const v=$('mTo').value.trim();if(!okTo(v)){$('mMsg').textContent='메일 주소를 다시 확인해 주세요.';return}S.mail.to=v;save();$('mMsg').textContent='저장했어요.'};
+ $('mTest').onclick=async()=>{const v=$('mTo').value.trim();if(!okTo(v)){$('mMsg').textContent=mailErr('no_to');return}S.mail.to=v;save();const mcp=await getMcp();if(!mcp){$('mMsg').textContent=mailErr('no_mcp');return}$('mMsg').textContent='보내는 중…';
+  try{await mcp.callTool('Gmail','send_message',{to:[v],subject:'[오늘의 과학] 시험 메일',body:'오늘의 과학 메일 알림이 연결되었어요. 아이가 하루치를 끝내면 이 주소로 결과가 와요.'});$('mMsg').textContent='보냈어요. 받은편지함을 확인해 주세요.'}catch(e){$('mMsg').textContent=mailErr((e&&e.code)||'upstream_error')}};
+ $('mFlush').onclick=async()=>{const ps=ks.filter(k=>['pending','fail'].includes(S.mail.log[k].st));if(!ps.length){$('mMsg').textContent='밀린 메일이 없어요.';return}$('mMsg').textContent='보내는 중…';for(const k of ps.reverse())await sendMail(k,true);$('mMsg').textContent='다 보냈어요. 아래 목록에서 결과를 확인해 주세요.'};
+ P.querySelectorAll('[data-resend]').forEach(b=>b.onclick=()=>{const E=S.mail.log[b.dataset.resend];if(E.st==='unknown')E.st='fail';sendMail(b.dataset.resend,true)})}
+// 앱을 열 때, 연결 전이라 아직 못 보낸 메일만 다시 시도(보냈는지 모르는 메일은 두 번 가지 않게 그대로 둠)
+setTimeout(()=>{for(const k of Object.keys(S.mail.log)){const E=S.mail.log[k];if(E.st==='pending'&&E.err!=='no_to')sendMail(k,false)}},1500);
+
+/* ───────── 누르기 처리 ───────── */
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.say){say(b.dataset.say);return}
+ if(b.dataset.go){go(b.dataset.go);return}
+ if(b.dataset.review){renderReviewSheet();return}
+ if(b.dataset.i!==undefined){pick(b)}});
+$('hStart').onclick=()=>go('study');
+renderHome();
+}
+</script>
+</body>
+</html>
