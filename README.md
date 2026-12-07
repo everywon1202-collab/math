@@ -4,7 +4,7 @@
 
 - **앱 화면:** `web/index.html`, 주소는 https://everywon1202-collab.github.io/math/
 - **안드로이드 앱:** `android/` 폴더예요. APK는 앱 화면 주소를 불러오기만 해요.
-- **APK 받기:** 이 저장소의 Releases에서 `오늘의연산.apk`를 받으면 돼요.
+- **APK 받기:** 이 저장소의 Releases에서 `noonmath.apk`를 받으면 돼요.
 
 ## 고치는 방법
 

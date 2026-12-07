@@ -28,13 +28,13 @@ jobs:
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
           gradle -p android assembleRelease --no-daemon
       - name: 파일 이름 정리
-        run: cp android/app/build/outputs/apk/release/app-release.apk 오늘의연산.apk
+        run: cp android/app/build/outputs/apk/release/app-release.apk noonmath.apk
       - uses: softprops/action-gh-release@v2
         with:
           tag_name: apk-latest
           name: 오늘의 연산 APK
           body: |
-            휴대폰에서 아래 '오늘의연산.apk'를 눌러 내려받고 설치하세요.
+            휴대폰에서 아래 'noonmath.apk'를 눌러 내려받고 설치하세요.
             앱 화면은 https://everywon1202-collab.github.io/math/ 에서 불러오기 때문에, 앱 내용을 고쳐도 APK를 다시 받을 필요가 없어요.
-          files: 오늘의연산.apk
+          files: noonmath.apk
           make_latest: true
