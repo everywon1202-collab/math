@@ -705,7 +705,8 @@ $('bGrade').addEventListener('click',()=>{
    if(st.adv){if(day.pass){S.lv=(S.lv||1)+1;day.adv='lv'}}
    else if(day.step<LAST&&(day.pass||S.sk>=2)){const nx=day.step+1;
     if(CUR[nx].sem>allowedSem()){day.adv='hold';S.sk=0}else{day.adv=day.pass?'pass':'cap';S.step=nx;S.sk=0;S.lv=1}}}
-  save();const p=[0,1,2,3].find(i=>wrongs(i));page=p===undefined?page:p;selC=null;sel=firstOpen();render();showDone();return;
+  queueReport();
+  save();const p=[0,1,2,3].find(i=>wrongs(i));page=p===undefined?page:p;selC=null;sel=firstOpen();render();showDone();flushMail();return;
  }
  day.chk=day.ans.map(a=>a.slice());save();
  const p=[0,1,2,3].find(i=>wrongs(i));
@@ -743,9 +744,47 @@ function showDone(){
  const w=book.pages.reduce((x,_,i)=>x+wrongs(i),0),pct=Math.round(day.score/day.total*100);
  open('<div class="res">'+(pct>=90?STAMP('참 잘','했어요'):STAMP('잘 했','어요'))+'<h2>'+day.no+'일차 끝!</h2><div class="num">'+pct+'점</div><div>'+day.score+' / '+day.total+' 맞음 · '+fmt(day.secs)+' (표준 '+Math.ceil(day.std/60)+'분)</div>'+
   passText()+(w?'<p>틀린 문제 '+w+'개를 고쳐서 다시 채점해 봐요.</p>':'')+
+  (S.mailOn&&S.mail?'<p class="sub" id="mailSt">'+(day.mail==='sent'?'📧 부모님께 오늘 결과를 메일로 보냈어요.':'📧 부모님께 결과 메일을 보내는 중…')+'</p>':'')+
   '<div class="row"><button class="big" data-close>'+(w?'틀린 문제 고치기':'닫기')+'</button><button class="ghost" id="bLog2">기록 보기</button></div></div>');
  $('bLog2').onclick=showLog;header();
 }
+/* 하루 공부가 끝나면 부모님께 결과 메일 (FormSubmit: 서버 없이 메일 전달, 처음 한 번 메일에서 '활성화'를 눌러야 해요) */
+const qText=q=>q.kind==='word'?q.text:q.kind==='h3'?q.a+' '+q.op+' '+q.b+' '+q.op2+' '+q.c:
+ q.kind==='blank'?(q.pos==='a'?'□':q.a)+' '+q.op+' '+(q.pos==='b'?'□':q.b)+' = '+q.res:q.kind==='rel'?q.a+' ÷ '+q.b:q.a+' '+q.op+' '+q.b;
+const aText=(q,v)=>{if(v===undefined||v===null||v==='')return '(빈칸)';if(twoF(q)){const[x,y]=String(v).split(',');return '몫 '+(x||'?')+', 나머지 '+(y||'?')}return String(v)};
+const rText=q=>twoF(q)?'몫 '+q.ans+', 나머지 '+q.rem:String(q.ans);
+function buildReport(){
+ const pct=Math.round(day.score/day.total*100),st=book.st,wrong=[];
+ book.pages.forEach((qs,p)=>qs.forEach((q,i)=>{if(!day.first[p][i])wrong.push((day.no+PG[p])+' ('+(i+1)+') '+qText(q)+'  →  쓴 답: '+aText(q,day.chk[p][i])+' / 정답: '+rText(q))}));
+ const tw=Object.entries(day.tr||{}).filter(([t,s])=>s.ok<s.n).sort((a,b)=>a[1].ok/a[1].n-b[1].ok/b[1].n).slice(0,3).map(([t,s])=>TL(t)+' '+s.ok+'/'+s.n);
+ const ta=S.ta.log.filter(l=>l.d===TODAY).reduce((m,l)=>Math.max(m,l.s),-1);
+ const name=S.name||'아이',c=name.charCodeAt(name.length-1),nm=name+(c>=0xAC00&&c<=0xD7A3&&(c-0xAC00)%28?'이':'가');
+ let fb=pct>=95?nm+' 오늘 거의 다 맞혔어요. 정확하게 잘 풀었어요!':pct>=90?nm+' 오늘 아주 잘했어요.':pct>=70?nm+' 대부분 잘 풀었어요. 틀린 문제를 같이 한 번 더 봐 주세요.':nm+' 오늘은 어려워했어요. 개념 설명을 함께 다시 들어 보면 좋아요.';
+ if(tw.length)fb+=' 오늘 많이 틀린 유형: '+tw[0].split(' ').slice(0,-1).join(' ')+'.';
+ if(S.trule&&!day.timeOk)fb+=' 표준 시간보다 오래 걸렸어요.';
+ const next=day.adv==='pass'?'통과! 다음 단계로: '+stepText():day.adv==='cap'?'두 번 연습해서 다음 단계로: '+stepText():day.adv==='lv'?'통과! 심화 '+S.lv+'단계로 올라감':day.adv==='hold'?'다음 단계는 '+nextOpen()+'에 열림':st.adv?'심화 '+(day.cfg.lv||1)+'단계 한 번 더':day.pass?'통과':'내일 같은 단계 한 번 더';
+ return {_subject:'[오늘의 연산] '+name+' '+TODAY+' '+day.no+'일차 '+pct+'점',
+  '날짜':TODAY,'이름':name,'공부':day.no+'일차 · '+stName(st,day.cfg.lv)+' ('+st.u+')',
+  '점수 (처음 채점)':pct+'점 · '+day.score+'/'+day.total+' 맞음',
+  '걸린 시간':fmt(day.secs)+' (표준 '+Math.ceil(day.std/60)+'분)',
+  '선생님 한마디':fb,'진도':next,
+  '틀린 문제':wrong.length?wrong.join('\n'):'없음 — 모두 맞혔어요!',
+  '자주 틀린 유형 (오늘)':tw.length?tw.join(', '):'없음',
+  '연속 공부':streak()+'일','구구단 1분 (오늘)':ta>=0?ta+'개 (최고 '+S.ta.best+'개)':'오늘은 안 함',
+  '오답 노트':S.wrong.length+'문제 남음'};
+}
+function queueReport(){if(!S.mailOn||!S.mail)return;S.mailQ=(S.mailQ||[]).concat([{to:S.mail,rep:buildReport(),day:TODAY}]).slice(-10);day.mail='wait'}
+let mailBusy=false;
+function sendMail(to,rep){return fetch('https://formsubmit.co/ajax/'+encodeURIComponent(to),{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},
+ body:JSON.stringify(Object.assign({_template:'table',_captcha:'false'},rep))}).then(r=>r.json()).then(j=>{const ok=j&&(j.success===true||j.success==='true');return {ok,msg:j&&j.message||''}})}
+function mailStatus(t){const el=document.getElementById('mailSt');if(el)el.textContent=t}
+function flushMail(){
+ if(mailBusy||!(S.mailQ||[]).length)return;mailBusy=true;const it=S.mailQ[0];
+ sendMail(it.to,it.rep).then(r=>{mailBusy=false;
+  if(r.ok){S.mailQ.shift();if(S.days[it.day])S.days[it.day].mail='sent';save();mailStatus('📧 부모님께 오늘 결과를 메일로 보냈어요.');flushMail()}
+  else{S.mailQ.shift();if(S.days[it.day])S.days[it.day].mail='fail';save();mailStatus(/activ|confirm/i.test(r.msg)?'📧 메일 받기 활성화가 필요해요. 부모님 메일함의 FormSubmit 메일에서 활성화를 눌러 주세요.':'📧 메일을 보내지 못했어요. 부모님 화면에서 메일 주소를 확인해 주세요.')}})
+ .catch(()=>{mailBusy=false;mailStatus('📧 인터넷이 연결되면 결과 메일을 보낼게요.')})}
+window.addEventListener('online',flushMail);
 function showFixed(){open('<div class="res">'+STAMP('다 고쳤','어요!')+'<h2>틀린 문제를 모두 고쳤어요</h2><p class="sub">다음 공부: '+esc(stepText())+'</p><div class="row"><button class="big" data-close>닫기</button></div></div>')}
 function showLog(){
  const start=new Date();start.setDate(start.getDate()-27);start.setDate(start.getDate()-start.getDay());
@@ -853,6 +892,10 @@ function showParent(msg){
   '<div class="lbl">하루 분량</div><div class="seg">'+sz+'</div>'+
   '<div class="lbl">받아올림 칸 (세로셈 위 작은 칸)</div><div class="seg"><button data-carry="1" class="'+(S.carry?'on':'')+'">보이기</button><button data-carry="0" class="'+(!S.carry?'on':'')+'">숨기기</button></div>'+
   '<div class="lbl">오답 복습 (하루에)</div><div class="seg">'+[0,3,5].map(n=>'<button data-rev="'+n+'" class="'+(S.rev===n?'on':'')+'">'+(n?n+'문제':'안 함')+'</button>').join('')+'</div>'+
+  '<h3>결과 메일</h3><p class="sub">하루 공부를 다 채점하면 점수, 틀린 문제, 선생님 한마디를 메일로 보내요. 처음 한 번은 FormSubmit에서 온 메일의 활성화(Activate) 버튼을 눌러야 그다음부터 받을 수 있어요. 인터넷이 없을 때 끝낸 날은 연결되면 보내요.</p>'+
+  '<div class="lbl">받을 메일 주소</div><input class="txt" id="mailTo" type="email" inputmode="email" autocomplete="email" placeholder="parent@example.com" value="'+esc(S.mail||'')+'">'+
+  '<div class="seg"><button data-mail="1" class="'+(S.mailOn?'on':'')+'">보내기</button><button data-mail="0" class="'+(!S.mailOn?'on':'')+'">안 보내기</button></div>'+
+  '<div class="row" style="justify-content:flex-start;margin-top:6px"><button class="ghost" id="mailTest">테스트 메일 보내기</button><span class="sub" id="mailMsg" style="align-self:center"></span></div>'+
   '<h3>기기 옮기기</h3><p class="sub">이 기기의 기록을 코드로 내보내고, 새 기기에서 붙여 넣어 이어서 쓸 수 있어요.</p>'+
   '<div class="row" style="justify-content:flex-start"><button class="ghost" id="bExp">기록 내보내기</button><button class="ghost" id="bImp">기록 가져오기</button></div><div id="xfer"></div>'+
   '<h3>비밀번호</h3><div class="row" style="justify-content:flex-start;margin-top:0"><button class="ghost" id="bPin">비밀번호 바꾸기</button></div>'+
@@ -866,6 +909,13 @@ function showParent(msg){
  panel.querySelectorAll('[data-thr]').forEach(b=>b.onclick=()=>{S.thr=+b.dataset.thr;save();showParent('통과 점수를 '+S.thr+'점으로 바꿨어요.')});
  panel.querySelectorAll('[data-trule]').forEach(b=>b.onclick=()=>{S.trule=b.dataset.trule==='1';save();showParent('표준 시간 기준을 '+(S.trule?'켰어요.':'껐어요.'))});
  panel.querySelectorAll('[data-carry]').forEach(b=>b.onclick=()=>{S.carry=b.dataset.carry==='1';save();render();showParent('받아올림 칸을 '+(S.carry?'보이게':'숨기게')+' 했어요.')});
+ $('mailTo').onchange=()=>{const v=$('mailTo').value.trim();S.mail=/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)?v:'';if(S.mail&&S.mailOn===undefined)S.mailOn=true;save();$('mailMsg').textContent=S.mail?'저장했어요.':'메일 주소를 확인해 주세요.'};
+ panel.querySelectorAll('[data-mail]').forEach(b=>b.onclick=()=>{S.mailOn=b.dataset.mail==='1';save();showParent(S.mailOn?(S.mail?'결과 메일을 보내요.':'메일 주소를 먼저 넣어 주세요.'):'결과 메일을 보내지 않아요.')});
+ $('mailTest').onclick=()=>{const v=$('mailTo').value.trim();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)){$('mailMsg').textContent='메일 주소를 확인해 주세요.';return}
+  S.mail=v;save();$('mailMsg').textContent='보내는 중…';
+  sendMail(v,{_subject:'[오늘의 연산] 테스트 메일','안내':'이 메일이 보이면 결과 메일을 받을 준비가 된 거예요. 처음이라면 FormSubmit에서 온 활성화 메일을 먼저 눌러 주세요.'})
+   .then(r=>{$('mailMsg').textContent=r.ok?'보냈어요. 메일함을 확인해 주세요.':/activ|confirm/i.test(r.msg)?'활성화 메일을 보냈어요. 메일함에서 Activate를 눌러 주세요.':'보내지 못했어요: '+(r.msg||'다시 시도해 주세요')})
+   .catch(()=>{$('mailMsg').textContent='인터넷 연결을 확인해 주세요.'})};
  $('kName').onchange=()=>{S.name=$('kName').value.trim().slice(0,10);save();render()};
  $('bPin').onclick=()=>{pinMode='set';pinV='';showPin()};
  $('bExp').onclick=()=>{const code='NM1:'+btoa(unescape(encodeURIComponent(JSON.stringify(S))));
@@ -885,6 +935,7 @@ function showParent(msg){
 $('bLog').onclick=showLog;$('bStreak').onclick=showLog;$('bTA').onclick=taIntro;
 $('bParent').onclick=()=>{pinMode=null;pinV='';showPin()};
 startPage();render();
+setTimeout(flushMail,1500);
 }
 
 </script>
