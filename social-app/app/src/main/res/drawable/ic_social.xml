@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 펼친 지도와 나침반 바늘 -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#FFFDF7"
+        android:pathData="M30,36l16,-6l16,6l16,-6v42l-16,6l-16,-6l-16,6z" />
+    <path
+        android:fillColor="#E6DCC4"
+        android:pathData="M46,30v42l16,6v-42z" />
+    <path
+        android:pathData="M34,62q8,-10 16,-2t18,-8"
+        android:strokeWidth="2.5"
+        android:strokeColor="#2F6F8F"
+        android:strokeLineCap="round" />
+    <path
+        android:fillColor="#D9412B"
+        android:pathData="M66,40l4,10h-8z" />
+    <path
+        android:fillColor="#6B7280"
+        android:pathData="M66,60l4,-10h-8z" />
+</vector>
