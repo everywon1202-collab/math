@@ -129,6 +129,7 @@ h1{font-size:clamp(30px,7vw,44px);line-height:1.05;margin:0;font-weight:400}
 .exlab{position:absolute;top:-14px;left:14px;background:var(--blue);color:#fff;font-family:Jua;border-radius:9px;padding:1px 12px}
 .expic{display:flex;justify-content:center;padding:8px 0}
 .expic .vert{width:min(100%,calc(var(--n)*46px));font-size:32px}
+.pts.reading li,.caps li.reading{background:var(--hl);border-radius:6px;color:var(--ink)}
 .caps{margin:6px 0 0;padding-left:1.3em;font-size:16px}.caps li{margin:5px 0;color:var(--soft)}.caps li:last-child{color:var(--ink);font-weight:700}
 .exnav{display:flex;gap:8px;justify-content:center;margin-top:12px}
 .ghost{border:2px solid var(--grid);border-radius:14px;min-height:48px;padding:0 18px}
@@ -492,7 +493,7 @@ const started=()=>day.ans.some(a=>a.some(v=>v))||day.graded;
 let page,sel=0,selC=null,exF=0;
 const twoF=q=>q.rem!==undefined&&(q.kind==='divr'||q.kind==='word');
 const filled=(q,v)=>{v=v||'';if(!twoF(q))return v!=='';const[x,y]=v.split(',');return !!x&&y!==undefined&&y!==''};
-function startPage(){page=book.intro&&!started()?-1:0;if(page===0){const p=[0,1,2,3].find(i=>book.pages[i].some((q,j)=>!filled(q,day.ans[i][j])));page=p===undefined?0:p}sel=firstOpen();selC=null;exF=0}
+function startPage(){if(typeof narReset==='function')narReset();page=book.intro&&!started()?-1:0;if(page===0){const p=[0,1,2,3].find(i=>book.pages[i].some((q,j)=>!filled(q,day.ans[i][j])));page=p===undefined?0:p}sel=firstOpen();selC=null;exF=0}
 function regenToday(){if(started())return false;day.step=S.step;day.sk=S.sk;day.cfg=newCfg();build();startPage();return true}
 
 function streak(){let n=0;const d=new Date();if(!S.days[ymd(d)]?.done)d.setDate(d.getDate()-1);
@@ -555,7 +556,7 @@ function render(){
  $('pad').classList.toggle('off',page<0);$('main').style.paddingBottom=page<0?'40px':'230px';
  $('foot').textContent=page<0?'':day.no+'일차 '+PG[page]+(page%2?' (뒷면)':' (앞면)')+' · 표준 시간 '+Math.ceil(day.std/60)+'분';
  const b=$('bGrade');
- if(page<0){renderConcept();b.textContent=day.no+'a쪽 풀러 가기 →';b.className='big blue';b.disabled=false;$('note').textContent=book.intro?'처음 두 문제에는 힌트가 있어요.':'';return}
+ if(page<0){renderConcept();const lk=locked();b.textContent=lk?'설명을 끝까지 들으면 풀 수 있어요':day.no+'a쪽 풀러 가기 →';b.className='big blue';b.disabled=lk;$('note').textContent=book.intro&&!lk?'처음 두 문제에는 힌트가 있어요.':'';return}
  const qs=book.pages[page],A=day.ans[page];
  let h='';
  if(day.graded){const sc=day.score,w=book.pages.reduce((x,_,i)=>x+wrongs(i),0);
@@ -610,12 +611,46 @@ function renderConcept(){
  else if(q.op==='×'){F=[{cap:q.a+' × '+q.b+josa(q.b,'은','는')+' '+q.a+josa(q.a,'을','를')+' '+q.b+'번 더한 거예요.'},{cap:Array(q.b).fill(q.a).join(' + ')+' = '+q.ans},{cap:'그래서 '+q.a+' × '+q.b+' = '+q.ans}];
   exF=Math.min(exF,F.length-1);pic='<div>'+dotsHTML(q.a*q.b,q.b,q.a,true)+'</div>'}
  else{F=[{cap:q.a+' '+q.op+' '+q.b+' = '+q.ans}];exF=0;pic='<div class="hz">'+q.a+O(q.op)+q.b+O('=')+q.ans+'</div>'}
- h+='<div class="exbox"><span class="exlab">보기</span><div class="expic">'+pic+'</div><ol class="caps">'+F.slice(0,exF+1).map(f=>'<li>'+esc(f.cap)+'</li>').join('')+'</ol>'+
-  '<div class="exnav"><button class="ghost" id="exP"'+(exF?'':' disabled')+'>◀ 이전</button><button class="ghost on" id="exN">'+(exF<F.length-1?'다음 ▶':'처음부터 다시')+'</button></div></div></div>';
- $('body').innerHTML=h;
- $('exP').onclick=()=>{exF=Math.max(0,exF-1);renderConcept()};
- $('exN').onclick=()=>{exF=exF<F.length-1?exF+1:0;renderConcept()};
+ const PT=PTS[st.c||'mix'].concat(st.note?[st.note]:[]);
+ if(!nar.started){
+  /* 처음엔 듣기 버튼만: 눌러야 소리가 나요(브라우저 정책) */
+  h='<div class="concept"><h3>개념 익히기 · '+esc(st.name)+'</h3><p class="sub">선생님이 설명을 읽어 줘요. 끝까지 들으면 문제를 풀 수 있어요.</p>'+
+   '<div class="row"><button class="big blue" id="narGo">🔊 선생님 설명 듣기</button></div></div>';
+  $('body').innerHTML=h;$('narGo').onclick=()=>{nar.started=true;narSay(st.name+'. '+PT.join(' '),()=>{nar.pts=true;exF=0;narFrame(F)},'pts')};return}
+ if(nar.what==='pts'&&nar.busy)h=h.replace('<ol class="pts">','<ol class="pts reading">');
+ const heardAll=nar.upto>=F.length-1;
+ h+=nar.pts?'<div class="exbox"><span class="exlab">보기</span><div class="expic">'+pic+'</div><ol class="caps">'+F.slice(0,exF+1).map((f,i)=>'<li'+(i===exF&&nar.busy&&nar.what==='cap'?' class="reading"':'')+'>'+esc(f.cap)+'</li>').join('')+'</ol>'+
+  '<div class="exnav"><button class="ghost" id="exP"'+(exF&&!nar.busy?'':' disabled')+'>◀ 이전</button><button class="ghost" id="exR"'+(nar.busy?' disabled':'')+'>🔊 다시 듣기</button><button class="ghost on" id="exN"'+(nar.busy||exF>nar.upto?' disabled':'')+'>'+(exF<F.length-1?'다음 ▶':'처음부터 다시')+'</button></div>'+
+  (nar.busy?'<p class="sub" style="text-align:center;margin-top:8px">🔊 선생님이 읽고 있어요…</p>':heardAll?'':'<p class="sub" style="text-align:center;margin-top:8px">다음 ▶을 눌러 계속 들어요</p>')+'</div>':
+  '<p class="sub" style="text-align:center;margin-top:14px">🔊 선생님이 설명을 읽고 있어요…</p>';
+ $('body').innerHTML=h+'</div>';
+ if(!nar.pts)return;
+ $('exP').onclick=()=>{exF=Math.max(0,exF-1);narFrame(F)};
+ $('exR').onclick=()=>narFrame(F);
+ $('exN').onclick=()=>{exF=exF<F.length-1?exF+1:0;narFrame(F)};
 }
+/* 선생님 목소리: 앱에서는 휴대폰 음성 엔진(AndroidTTS), 브라우저에서는 speechSynthesis. 둘 다 없으면 읽는 시간만큼 기다려요 */
+const sayText=s=>String(s).replace(/(\d+)\s*=\s*/g,(m,n)=>n+josa(+n,'은','는')+' ').replace(/×/g,' 곱하기 ').replace(/÷/g,' 나누기 ').replace(/−/g,' 빼기 ').replace(/\+/g,' 더하기 ')
+ .replace(/→/g,', ').replace(/…/g,' 나머지 ').replace(/□/g,'네모').replace(/\(=?(\d+)\)/g,' $1').replace(/ +/g,' ');
+let VOICE=null;
+function pickVoice(){if(VOICE||!('speechSynthesis' in window))return VOICE;const vs=speechSynthesis.getVoices().filter(v=>/^ko/i.test(v.lang));
+ VOICE=vs.find(v=>/yuna|sunhi|heami|female|여자|google/i.test(v.name))||vs[0]||null;return VOICE}
+const TTS={cb:{},n:0,cur:null,to:0,
+ speak(text,done){this.stop();const id='u'+(++this.n);this.cur=id;this.cb[id]=done;
+  if(window.AndroidTTS){try{if(AndroidTTS.speak(text,id)!==false){this.to=setTimeout(()=>this.fin(id),text.length*400+8000);return}}catch(e){}}
+  if('speechSynthesis' in window&&pickVoice()){try{const u=new SpeechSynthesisUtterance(text);u.lang='ko-KR';u.rate=.95;u.pitch=1.15;u.voice=VOICE;
+   u.onend=u.onerror=()=>this.fin(id);speechSynthesis.speak(u);this.to=setTimeout(()=>this.fin(id),text.length*400+8000);return}catch(e){}}
+  this.to=setTimeout(()=>this.fin(id),Math.max(1500,text.length*110))},
+ fin(id){if(this.cur!==id)return;clearTimeout(this.to);const f=this.cb[id];this.cb={};this.cur=null;f&&f()},
+ stop(){clearTimeout(this.to);this.cur=null;this.cb={};try{window.AndroidTTS&&AndroidTTS.stop()}catch(e){}try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}}};
+window.__ttsDone=id=>TTS.fin(id);
+try{speechSynthesis.onvoiceschanged=()=>{VOICE=null;pickVoice()}}catch(e){}
+let nar={started:false,busy:false,pts:false,upto:-1,what:''};
+function narReset(){TTS.stop();nar={started:false,busy:false,pts:false,upto:-1,what:''}}
+function narSay(text,after,what){nar.busy=true;nar.what=what;renderConcept();TTS.speak(sayText(text),()=>{nar.busy=false;if(after)after();if(page<0){render()}})}
+function narFrame(F){const i=exF;narSay(F[i].cap,()=>{nar.upto=Math.max(nar.upto,i);if(i>=F.length-1&&!day.heard){day.heard=1;save()}},'cap')}
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&nar.busy){TTS.stop();nar.busy=false;if(!nar.pts)nar.started=false;if(page<0)render()}});
+const locked=()=>book.intro&&!day.heard&&!day.graded&&!day.ans.some(a=>a.some(v=>v));
 function firstOpen(){if(page<0)return -1;const qs=book.pages[page],A=day.ans[page];let i=qs.findIndex((q,j)=>editable(j)&&!filled(q,A[j]));if(i<0)i=qs.findIndex((q,j)=>editable(j));return i}
 function nextSel(){const qs=book.pages[page],A=day.ans[page],n=qs.length;selC=null;
  for(let k=1;k<=n;k++){const j=(sel+k)%n;if(editable(j)&&!filled(qs[j],A[j])){sel=j;return}}
@@ -636,7 +671,8 @@ function press(k){
  A[sel]=v;save();render();
 }
 function scrollSel(){const c=document.querySelector('.card.sel');if(c)c.scrollIntoView({block:'nearest',behavior:'smooth'});else $('bGrade').scrollIntoView({block:'center',behavior:'smooth'})}
-function go(p){page=p;selC=null;sel=firstOpen();render();window.scrollTo({top:0,behavior:'smooth'})}
+function go(p){if(p>=0&&locked()){$('note').textContent='선생님 설명을 끝까지 들어야 문제를 풀 수 있어요.';return}
+ if(p!==page){narReset();if(p<0)exF=0}page=p;selC=null;sel=firstOpen();render();window.scrollTo({top:0,behavior:'smooth'})}
 
 const keysHTML=pin=>['1','2','3','4','5','6','7','8','9','0'].map(k=>'<button class="k num" data-k="'+k+'">'+k+'</button>').join('')+
  (pin?'<button class="k del full" data-k="del">지우기</button>':'<button class="k del" data-k="del">지우기</button><button class="k wide" data-k="next">다음 칸 →</button>');
@@ -854,4 +890,3 @@ startPage();render();
 </script>
 </body>
 </html>
-<!-- deploy 1796629899 -->
