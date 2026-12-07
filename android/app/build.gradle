@@ -1,0 +1,31 @@
+plugins {
+    id 'com.android.application'
+}
+
+// 앱 화면 주소. 빌드할 때 -PappUrl=https://... 로 바꿀 수 있어요.
+def appUrl = project.findProperty('appUrl') ?: 'https://everywon1202-collab.github.io/math/'
+
+android {
+    namespace 'kr.noonmath.app'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'kr.noonmath.app'
+        minSdk 26
+        targetSdk 34
+        versionCode 1
+        versionName '1.0'
+        buildConfigField 'String', 'APP_URL', "\"${appUrl}\""
+    }
+    buildFeatures { buildConfig true }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.debug
+        }
+    }
+}
