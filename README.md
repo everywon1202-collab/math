@@ -26,5 +26,5 @@
 - **APK:** `social-app/` → Actions "오늘의 사회 APK 만들기" → Releases `social-latest`의 `today-social.apk`
   - 앱 ID가 `kr.noonsocial.app`라서 오늘의 연산(`kr.noonmath.app`)과 따로 설치돼요.
   - 생각 공책 앱과 같은 방식이에요: 아이 모드는 오늘의 사회와 claude.ai 로그인 화면만 열리고, 보호자 모드(보호자 비밀번호, 5분)에서 로그인해요.
-  - 서명 키 `social-app/app/social.jks`는 첫 빌드 때 저장소 비밀 값 `SOCIAL_KEY_PASSWORD`로 만들어져요. 비밀번호는 저장소에 없어요. 키나 비밀번호를 바꾸면 덮어 설치가 안 되니 그대로 두세요.
+  - 서명은 오늘의 연산과 같은 `android/debug.keystore`(비밀 아닌 디버그 키)로 해요. 이 파일을 바꾸면 두 앱 모두 덮어 설치가 안 되니 그대로 두세요.
 - **처음 설정:** 앱 → 보호자 → claude.ai 로그인(이메일 로그인, 링크는 길게 눌러 복사 → 로그인 링크 붙여넣기) → 아이 모드로 돌아가기 → 오늘의 사회 안의 "부모님" → 받는 메일 주소 넣고 "시험 메일 보내기"로 Gmail 사용을 허락해요.

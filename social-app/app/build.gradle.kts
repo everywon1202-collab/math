@@ -16,25 +16,24 @@ android {
         versionName = "1." + (System.getenv("GITHUB_RUN_NUMBER") ?: "0")
     }
 
-    // 서명 키를 고정해야 새 APK를 덮어 설치할 수 있다(키가 바뀌면 앱을 지워야 하고 기록도 지워진다).
-    // 키 비밀번호는 저장소에 두지 않고 GitHub 비밀 값 SOCIAL_KEY_PASSWORD에서 읽는다.
-    // 키 파일(social.jks)은 처음 빌드할 때 그 비밀번호로 만들어 저장소에 넣는다(비밀번호 없이는 쓸 수 없음).
-    val keyPw = System.getenv("SOCIAL_KEY_PASSWORD") ?: ""
-    val keyFile = file("social.jks")
+    // 오늘의 연산과 같은 방식: 저장소에 둔 디버그용 키(비밀 아님, android/debug.keystore)로 늘 같은 서명을 해요.
+    // 그래야 새 APK를 덮어 설치할 수 있고 로그인과 기록이 남아요. 앱 ID가 달라서 연산 앱과 섞이지 않아요.
     signingConfigs {
-        create("fixed") {
-            storeFile = keyFile
-            storePassword = keyPw
-            keyAlias = "social"
-            keyPassword = keyPw
+        create("stable") {
+            storeFile = file("../../android/debug.keystore")
+            storePassword = "android"
+            keyAlias = "androiddebugkey"
+            keyPassword = "android"
         }
     }
 
     buildTypes {
+        getByName("debug") {
+            signingConfig = signingConfigs.getByName("stable")
+        }
         getByName("release") {
             isMinifyEnabled = false
-            signingConfig = if (keyPw.isNotEmpty() && keyFile.exists()) signingConfigs.getByName("fixed")
-                            else signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.getByName("stable")
         }
     }
 

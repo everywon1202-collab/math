@@ -5,7 +5,7 @@ name: 오늘의 사회 APK 만들기
 on:
   push:
     branches: [main]
-    paths: ['social-app/**', '.github/workflows/social-apk.yml']
+    paths: ['social-app/**', 'android/debug.keystore', '.github/workflows/social-apk.yml']
   workflow_dispatch:
 
 permissions:
@@ -24,26 +24,7 @@ jobs:
           distribution: temurin
           java-version: 17
       - uses: gradle/actions/setup-gradle@v4
-      - name: 서명 키 준비 (처음 한 번만 만들어 저장소에 넣음)
-        env:
-          SOCIAL_KEY_PASSWORD: ${{ secrets.SOCIAL_KEY_PASSWORD }}
-        run: |
-          if [ -z "$SOCIAL_KEY_PASSWORD" ]; then
-            echo "::error::저장소 Settings → Secrets and variables → Actions 에 SOCIAL_KEY_PASSWORD 를 먼저 만들어 주세요."
-            exit 1
-          fi
-          if [ ! -f app/social.jks ]; then
-            keytool -genkeypair -keystore app/social.jks -alias social -keyalg RSA -keysize 2048 -validity 10000 \
-              -storepass "$SOCIAL_KEY_PASSWORD" -keypass "$SOCIAL_KEY_PASSWORD" -dname "CN=Today Social"
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add app/social.jks
-            git commit -m "오늘의 사회 서명 키 만들기 (비밀번호는 GitHub 비밀 값에만 있음)"
-            git push
-          fi
       - name: APK 빌드
-        env:
-          SOCIAL_KEY_PASSWORD: ${{ secrets.SOCIAL_KEY_PASSWORD }}
         run: |
           chmod +x gradlew
           ./gradlew assembleRelease --no-daemon
